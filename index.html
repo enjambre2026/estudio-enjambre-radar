@@ -1663,9 +1663,54 @@
         return customKey || "EstudioEnjambreRadarCBA2026";
       }
 
+      function fetchWithTimeout(url, options, timeoutMs) {
+        var ms = timeoutMs || 2500;
+        if (typeof AbortController !== "undefined") {
+          var ctrl = new AbortController();
+          var opts = Object.assign({}, options || {}, { signal: ctrl.signal });
+          var timer = setTimeout(function () {
+            try { ctrl.abort(); } catch (e) {}
+          }, ms);
+          return fetch(url, opts).finally(function () {
+            clearTimeout(timer);
+          });
+        }
+        return new Promise(function (resolve, reject) {
+          var done = false;
+          var timer = setTimeout(function () {
+            if (!done) {
+              done = true;
+              reject(new Error("Tiempo de espera agotado"));
+            }
+          }, ms);
+          fetch(url, options || {}).then(
+            function (res) {
+              if (!done) {
+                done = true;
+                clearTimeout(timer);
+                resolve(res);
+              }
+            },
+            function (err) {
+              if (!done) {
+                done = true;
+                clearTimeout(timer);
+                reject(err);
+              }
+            }
+          );
+        });
+      }
+
       function getCloudEndpoints() {
         var ws = encodeURIComponent(getWorkspaceKey());
         return [
+          {
+            name: "ntfy.sh",
+            url: "https://ntfy.sh/" + ws + "_radar_state",
+            readUrl: "https://ntfy.sh/" + ws + "_radar_state/raw",
+            mode: "raw-post"
+          },
           {
             name: "keyvalue.immanuel.co",
             url: "https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/" + ws + "/",
@@ -1677,12 +1722,6 @@
             url: "https://kvdb.io/" + ws + "/state.json",
             readUrl: "https://kvdb.io/" + ws + "/state.json",
             mode: "json-post"
-          },
-          {
-            name: "ntfy.sh",
-            url: "https://ntfy.sh/" + ws + "_radar_state",
-            readUrl: "https://ntfy.sh/" + ws + "_radar_state/raw",
-            mode: "raw-post"
           }
         ];
       }
@@ -1784,7 +1823,7 @@
                 fetchOpts.body = serialized;
               }
 
-              var res = await fetch(targetUrl, fetchOpts);
+              var res = await fetchWithTimeout(targetUrl, fetchOpts, 2200);
               if (res && res.ok) {
                 savedOk = true;
                 activeCloudEndpointName = ep.name;
@@ -1821,10 +1860,10 @@
           var ep = endpoints[i];
           try {
             var sep = ep.readUrl.indexOf("?") === -1 ? "?" : "&";
-            var res = await fetch(ep.readUrl + sep + "t=" + Date.now(), {
+            var res = await fetchWithTimeout(ep.readUrl + sep + "t=" + Date.now(), {
               method: "GET",
               cache: "no-store"
-            });
+            }, 2200);
             if (!res || !res.ok) continue;
             var txt = await res.text();
             var data = parseCloudResponseText(txt);
@@ -3785,19 +3824,30 @@
         storagePillEl.style.cursor = "pointer";
         storagePillEl.addEventListener("click", async function () {
           setBannerActivity(true, "Sincronizando estado con la nube...");
-          var pulled = await pullStateFromCloud(true);
-          if (!pulled) {
-            var pushed = await pushStateToCloud();
-            showToast(
-              pushed
-                ? "Estado subido a la nube (" + activeCloudEndpointName + ")"
-                : "Sin conexión a la nube externa: guardado en este dispositivo",
-              pushed ? "success" : "info"
-            );
-          } else {
-            showToast("Datos actualizados desde la nube (" + activeCloudEndpointName + ")", "success");
+          var guardTimer = setTimeout(function () {
+            setBannerActivity(false, "");
+            updateStorageBadge();
+          }, 5000);
+          try {
+            var pulled = await pullStateFromCloud(true);
+            if (!pulled) {
+              var pushed = await pushStateToCloud();
+              showToast(
+                pushed
+                  ? "Estado subido a la nube (" + activeCloudEndpointName + ")"
+                  : "Guardado en este dispositivo (sin respuesta de nube externa)",
+                pushed ? "success" : "info"
+              );
+            } else {
+              showToast("Datos actualizados desde la nube (" + activeCloudEndpointName + ")", "success");
+            }
+          } catch (e) {
+            showToast("Guardado en este dispositivo", "info");
+          } finally {
+            clearTimeout(guardTimer);
+            setBannerActivity(false, "");
+            updateStorageBadge();
           }
-          setBannerActivity(false, "");
         });
       }
 

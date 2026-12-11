@@ -1722,7 +1722,7 @@
           if (raw) {
             var parsed = JSON.parse(raw);
             if (parsed && typeof parsed === "object") {
-              var merged = Object.assign({}, base, parsed);
+              var merged = Object.assign({}, parsed, base);
               var norm = normalizeModelConfig(merged.geminiModel, merged.geminiCustomModel);
               merged.geminiModel = norm.geminiModel;
               merged.geminiCustomModel = norm.geminiCustomModel;

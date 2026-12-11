@@ -1726,11 +1726,27 @@
               var norm = normalizeModelConfig(merged.geminiModel, merged.geminiCustomModel);
               merged.geminiModel = norm.geminiModel;
               merged.geminiCustomModel = norm.geminiCustomModel;
-              return merged;
+              return applyUrlQueryConfig(merged);
             }
           }
         } catch (err) {}
-        return base;
+        return applyUrlQueryConfig(base);
+      }
+
+      function applyUrlQueryConfig(merged) {
+        try {
+          if (!window || !window.location || !window.location.search) return merged;
+          var params = new URLSearchParams(window.location.search);
+          var qSheet = (params.get("sheet") || params.get("sheetUrl") || "").trim();
+          var qBase = (params.get("base") || params.get("airtableBase") || "").trim();
+          var qToken = (params.get("token") || params.get("airtableToken") || "").trim();
+          var qTable = (params.get("table") || params.get("airtableTable") || "").trim();
+          if (qSheet) merged.sheetUrl = qSheet;
+          if (qBase) merged.airtableBase = qBase;
+          if (qToken) merged.airtableToken = qToken;
+          if (qTable) merged.airtableTable = qTable;
+        } catch (err) {}
+        return merged;
       }
 
       function loadInitialLeads() {
@@ -1819,16 +1835,13 @@
             });
           }
 
-          if (mapped.length > 0) {
-            state.leads = mapped;
-            safeWriteStorage(STORAGE_KEYS.leads, JSON.stringify(state.leads));
-            refreshUI();
-            if (!silent) {
-              showToast("Planilla sincronizada (" + mapped.length + " prospectos)", "success");
-            }
-            return true;
+          state.leads = mapped;
+          safeWriteStorage(STORAGE_KEYS.leads, JSON.stringify(state.leads));
+          refreshUI();
+          if (!silent) {
+            showToast("Planilla sincronizada (" + mapped.length + " prospectos)", "success");
           }
-          return false;
+          return true;
         } catch (err) {
           if (!silent) {
             showToast(err && err.message ? err.message : "Error al leer Google Sheets", "error");
@@ -1852,7 +1865,6 @@
           return false;
         }
       }
-
 
       function hasAirtableConfig() {
         return Boolean(
@@ -2032,7 +2044,6 @@
             }
             return true;
           } else {
-            // Si la tabla en Airtable está vacía, sube los prospectos actuales para inicializarla
             for (var u = 0; u < state.leads.length; u++) {
               await upsertLeadToAirtable(state.leads[u]);
             }
@@ -3954,8 +3965,14 @@
       refreshUI();
       if (hasSheetConfig()) {
         pullLeadsFromSheet(true);
+        setInterval(function () {
+          if (hasSheetConfig()) pullLeadsFromSheet(true);
+        }, 20000);
       } else if (hasAirtableConfig()) {
         pullLeadsFromAirtable(true);
+        setInterval(function () {
+          if (hasAirtableConfig()) pullLeadsFromAirtable(true);
+        }, 20000);
       }
     })();
   </script>

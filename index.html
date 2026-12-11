@@ -1647,10 +1647,45 @@
 
       var memoryFallback = {};
       var storageModeLabel = "CLOUD_SYNC";
-      var CLOUD_SYNC_URL = "https://kvdb.io/EnjambreRadarB2B2026v3/state.json";
       var cloudSyncInFlight = false;
       var cloudSyncPending = false;
       var lastCloudSavedAt = 0;
+      var lastCloudError = "";
+      var activeCloudEndpointName = "listo";
+
+      function getWorkspaceKey() {
+        var customKey = "";
+        try {
+          if (state && state.settings && state.settings.airtableBase) {
+            customKey = String(state.settings.airtableBase).trim().replace(/[^a-zA-Z0-9_-]/g, "");
+          }
+        } catch (e) {}
+        return customKey || "EstudioEnjambreRadarCBA2026";
+      }
+
+      function getCloudEndpoints() {
+        var ws = encodeURIComponent(getWorkspaceKey());
+        return [
+          {
+            name: "keyvalue.immanuel.co",
+            url: "https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/" + ws + "/",
+            readUrl: "https://keyvalue.immanuel.co/api/KeyVal/GetValue/" + ws,
+            mode: "path-post-json"
+          },
+          {
+            name: "kvdb.io",
+            url: "https://kvdb.io/" + ws + "/state.json",
+            readUrl: "https://kvdb.io/" + ws + "/state.json",
+            mode: "json-post"
+          },
+          {
+            name: "ntfy.sh",
+            url: "https://ntfy.sh/" + ws + "_radar_state",
+            readUrl: "https://ntfy.sh/" + ws + "_radar_state/raw",
+            mode: "raw-post"
+          }
+        ];
+      }
 
       function safeReadStorage(key) {
         try {
@@ -1706,6 +1741,21 @@
         return changed;
       }
 
+      function parseCloudResponseText(rawText) {
+        if (!rawText) return null;
+        var txt = String(rawText).trim();
+        if (!txt) return null;
+        try {
+          var parsed = JSON.parse(txt);
+          if (typeof parsed === "string") {
+            return JSON.parse(parsed);
+          }
+          return parsed;
+        } catch (e) {
+          return null;
+        }
+      }
+
       async function pushStateToCloud() {
         if (cloudSyncInFlight) {
           cloudSyncPending = true;
@@ -1713,18 +1763,46 @@
         }
         cloudSyncInFlight = true;
         lastCloudSavedAt = Date.now();
+        var serialized = JSON.stringify(serializeCloudPayload());
+        var endpoints = getCloudEndpoints();
+        var savedOk = false;
+
         try {
-          var res = await fetch(CLOUD_SYNC_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(serializeCloudPayload())
-          });
-          if (res.ok) {
-            storageModeLabel = "CLOUD_SYNC";
-            updateStorageBadge();
-            return true;
+          for (var i = 0; i < endpoints.length; i++) {
+            var ep = endpoints[i];
+            try {
+              var fetchOpts = { method: "POST" };
+              var targetUrl = ep.url;
+              if (ep.mode === "path-post-json") {
+                targetUrl = ep.url + encodeURIComponent(serialized);
+                fetchOpts.headers = { "Content-Type": "application/json" };
+              } else if (ep.mode === "json-post") {
+                fetchOpts.headers = { "Content-Type": "application/json" };
+                fetchOpts.body = serialized;
+              } else {
+                fetchOpts.headers = { "Content-Type": "text/plain;charset=UTF-8" };
+                fetchOpts.body = serialized;
+              }
+
+              var res = await fetch(targetUrl, fetchOpts);
+              if (res && res.ok) {
+                savedOk = true;
+                activeCloudEndpointName = ep.name;
+                lastCloudError = "";
+                break;
+              }
+            } catch (epErr) {
+              lastCloudError = epErr && epErr.message ? epErr.message : "Error de red";
+            }
           }
-        } catch (err) {
+
+          if (savedOk) {
+            storageModeLabel = "CLOUD_SYNC";
+          } else {
+            storageModeLabel = "LOCAL_ONLY";
+          }
+          updateStorageBadge();
+          return savedOk;
         } finally {
           cloudSyncInFlight = false;
           if (cloudSyncPending) {
@@ -1732,31 +1810,39 @@
             pushStateToCloud();
           }
         }
-        return false;
       }
 
       async function pullStateFromCloud(forceRefresh) {
-        if (!forceRefresh && Date.now() - lastCloudSavedAt < 1500) {
+        if (!forceRefresh && Date.now() - lastCloudSavedAt < 1200) {
           return false;
         }
-        try {
-          var cacheBust = "?t=" + Date.now();
-          var res = await fetch(CLOUD_SYNC_URL + cacheBust, {
-            method: "GET",
-            cache: "no-store"
-          });
-          if (!res.ok) return false;
-          var data = await res.json();
-          if (data && typeof data === "object" && Array.isArray(data.leads) && data.leads.length > 0) {
-            var applied = applyCloudPayload(data);
-            if (applied) {
-              storageModeLabel = "CLOUD_SYNC";
-              populateSettingsForm();
-              refreshUI();
-              return true;
+        var endpoints = getCloudEndpoints();
+        for (var i = 0; i < endpoints.length; i++) {
+          var ep = endpoints[i];
+          try {
+            var sep = ep.readUrl.indexOf("?") === -1 ? "?" : "&";
+            var res = await fetch(ep.readUrl + sep + "t=" + Date.now(), {
+              method: "GET",
+              cache: "no-store"
+            });
+            if (!res || !res.ok) continue;
+            var txt = await res.text();
+            var data = parseCloudResponseText(txt);
+            if (data && typeof data === "object" && Array.isArray(data.leads) && data.leads.length > 0) {
+              var applied = applyCloudPayload(data);
+              if (applied) {
+                activeCloudEndpointName = ep.name;
+                storageModeLabel = "CLOUD_SYNC";
+                lastCloudError = "";
+                populateSettingsForm();
+                refreshUI();
+                return true;
+              }
             }
+          } catch (err) {
+            lastCloudError = err && err.message ? err.message : "Error al leer nube";
           }
-        } catch (err) {}
+        }
         return false;
       }
 
@@ -1846,7 +1932,13 @@
       function updateStorageBadge() {
         var pill = document.getElementById("storage-pill");
         if (!pill) return;
-        pill.textContent = storageModeLabel === "CLOUD_SYNC" ? "NUBE COMPARTIDA ACTIVA" : "RESPALDO LOCAL";
+        if (storageModeLabel === "CLOUD_SYNC") {
+          pill.textContent = "NUBE ACTIVA · TOCÁ PARA SINCRONIZAR";
+          pill.className = "pill pill-live";
+        } else {
+          pill.textContent = "SOLO LOCAL · TOCÁ PARA REINTENTAR";
+          pill.className = "pill pill-storage";
+        }
       }
 
       function getActiveGeminiModel() {
@@ -3686,6 +3778,27 @@
         document.getElementById("setting-gemini-model").addEventListener("change", toggleCustomModelField);
         document.getElementById("settings-form").addEventListener("submit", handleSaveSettings);
         document.getElementById("test-live-apis-btn").addEventListener("click", handleTestLiveAPIs);
+      }
+
+      var storagePillEl = document.getElementById("storage-pill");
+      if (storagePillEl) {
+        storagePillEl.style.cursor = "pointer";
+        storagePillEl.addEventListener("click", async function () {
+          setBannerActivity(true, "Sincronizando estado con la nube...");
+          var pulled = await pullStateFromCloud(true);
+          if (!pulled) {
+            var pushed = await pushStateToCloud();
+            showToast(
+              pushed
+                ? "Estado subido a la nube (" + activeCloudEndpointName + ")"
+                : "Sin conexión a la nube externa: guardado en este dispositivo",
+              pushed ? "success" : "info"
+            );
+          } else {
+            showToast("Datos actualizados desde la nube (" + activeCloudEndpointName + ")", "success");
+          }
+          setBannerActivity(false, "");
+        });
       }
 
       bindEvents();

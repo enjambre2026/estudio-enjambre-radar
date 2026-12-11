@@ -2438,30 +2438,28 @@
         };
       }
 
-      async function callGeminiLiveJSON(promptText) {
-        var apiKey = String((state.settings && state.settings.geminiKey) || "").trim();
-var url =
-  "https://generativelanguage.googleapis.com/v1beta/models/" +
-  encodeURIComponent(model) +
-  ":generateContent";
+async function callGeminiLiveJSON(promptText) {
+  var apiKey = String((state.settings && state.settings.geminiKey) || "").trim();
+  var model = getActiveGeminiModel();
+  var url =
+    "https://generativelanguage.googleapis.com/v1beta/models/" +
+    encodeURIComponent(model) +
+    ":generateContent";
 
-var res = await fetch(url, {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    "x-goog-api-key": apiKey
-  },
-  body: JSON.stringify({
-    contents: [{ parts: [{ text: promptText }] }],
-    generationConfig: {
-      responseMimeType: "application/json",
-      temperature: 0.35
-    }
-  })
-});
-            }
-          })
-        });
+  var res = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": apiKey
+    },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: promptText }] }],
+      generationConfig: {
+        responseMimeType: "application/json",
+        temperature: 0.35
+      }
+    })
+  });
 
         if (!res.ok) {
           var errBody = await res.text();

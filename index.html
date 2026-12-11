@@ -1715,23 +1715,32 @@
         };
       }
 
-      function loadInitialSettings() {
-        var base = getDefaultSettings();
-        try {
-          var raw = safeReadStorage(STORAGE_KEYS.settings);
-          if (raw) {
-            var parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === "object") {
-              var merged = Object.assign({}, parsed, base);
-              var norm = normalizeModelConfig(merged.geminiModel, merged.geminiCustomModel);
-              merged.geminiModel = norm.geminiModel;
-              merged.geminiCustomModel = norm.geminiCustomModel;
-              return applyUrlQueryConfig(merged);
-            }
-          }
-        } catch (err) {}
-        return applyUrlQueryConfig(base);
+function loadInitialSettings() {
+  var base = getDefaultSettings();
+  try {
+    var raw = safeReadStorage(STORAGE_KEYS.settings);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        var merged = Object.assign({}, base, parsed);
+        if (!String(parsed.geminiKey || "").trim() && base.geminiKey) {
+          merged.geminiKey = base.geminiKey;
+        }
+        if (!String(parsed.tavilyKey || "").trim() && base.tavilyKey) {
+          merged.tavilyKey = base.tavilyKey;
+        }
+        if (!String(parsed.sheetUrl || "").trim() && base.sheetUrl) {
+          merged.sheetUrl = base.sheetUrl;
+        }
+        var norm = normalizeModelConfig(merged.geminiModel, merged.geminiCustomModel);
+        merged.geminiModel = norm.geminiModel;
+        merged.geminiCustomModel = norm.geminiCustomModel;
+        return applyUrlQueryConfig(merged);
       }
+    }
+  } catch (err) {}
+  return applyUrlQueryConfig(base);
+}
 
       function applyUrlQueryConfig(merged) {
         try {

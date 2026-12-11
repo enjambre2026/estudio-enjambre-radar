@@ -1038,7 +1038,7 @@
             <div class="brand-title-row">
               <h1 class="brand-title">ESTUDIO ENJAMBRE <span>// RADAR B2B</span></h1>
               <span id="mode-pill" class="pill pill-demo">MODO DEMO</span>
-              <span id="storage-pill" class="pill pill-storage">NUBE COMPARTIDA</span>
+              <span id="storage-pill" class="pill pill-storage">NUBE SHEETS / AIRTABLE</span>
             </div>
             <p class="brand-sub">Córdoba &amp; Argentina · _Verticales Audiovisuales · Outbound Asistido (estudioenjambre.com)</p>
           </div>
@@ -1331,7 +1331,7 @@
           <div>
             <h2 class="font-mono" style="margin:0 0 6px;font-size:14px;font-weight:700;color:#ffffff;">2. ENVÍO AUTOMÁTICO DE MAIL, AIRTABLE &amp; WEBHOOK</h2>
             <p class="section-desc" style="margin-bottom:16px;">
-              Configurá envío directo desde el navegador (EmailJS o Webhook n8n/Make/Apps Script) para que al hacer clic en Enviar salga automáticamente sin abrir clientes externos.
+              Airtable guarda y sincroniza los prospectos en la nube para cualquier dispositivo. También podés configurar envío directo de mail por EmailJS o Webhook.
             </p>
 
             <div class="info-box" style="margin-bottom:14px;">
@@ -1353,6 +1353,11 @@
               <p style="margin:6px 0 0;font-size:11px;color:var(--text-muted);">
                 Variables enviadas al template: <span class="font-mono">to_email, to_name, subject, message, empresa, servicio_match</span>.
               </p>
+            </div>
+
+                        <div class="field-group">
+              <label class="field-label" for="setting-sheet-url">GOOGLE SHEETS WEB APP URL (LECTURA Y ESCRITURA AUTOMÁTICA)</label>
+              <input id="setting-sheet-url" type="url" autocomplete="off" class="input-control font-mono" placeholder="https://script.google.com/macros/s/.../exec" />
             </div>
 
             <div class="field-group">
@@ -1543,8 +1548,8 @@
       "use strict";
 
       var STORAGE_KEYS = {
-        leads: "enjambre_radar_leads_v1",
-        settings: "enjambre_radar_settings_v1"
+        leads: "enjambre_radar_leads_v2",
+        settings: "enjambre_radar_settings_v2"
       };
 
       var ALL_STATUSES = [
@@ -1570,6 +1575,7 @@
       var SAMPLE_LEADS = [
         {
           id: "seed-manual-1",
+          airtableRecordId: "",
           isSample: true,
           origen: "Manual",
           usarComoReferencia: true,
@@ -1595,6 +1601,7 @@
         },
         {
           id: "sample-lead-2",
+          airtableRecordId: "",
           isSample: true,
           origen: "Radar Auto",
           usarComoReferencia: false,
@@ -1620,6 +1627,7 @@
         },
         {
           id: "sample-lead-3",
+          airtableRecordId: "",
           isSample: true,
           origen: "Radar Auto",
           usarComoReferencia: false,
@@ -1646,93 +1654,14 @@
       ];
 
       var memoryFallback = {};
-      var storageModeLabel = "CLOUD_SYNC";
-      var cloudSyncInFlight = false;
-      var cloudSyncPending = false;
-      var lastCloudSavedAt = 0;
-      var lastCloudError = "";
-      var activeCloudEndpointName = "listo";
-
-      function getWorkspaceKey() {
-        var customKey = "";
-        try {
-          if (state && state.settings && state.settings.airtableBase) {
-            customKey = String(state.settings.airtableBase).trim().replace(/[^a-zA-Z0-9_-]/g, "");
-          }
-        } catch (e) {}
-        return customKey || "EstudioEnjambreRadarCBA2026";
-      }
-
-      function fetchWithTimeout(url, options, timeoutMs) {
-        var ms = timeoutMs || 2500;
-        if (typeof AbortController !== "undefined") {
-          var ctrl = new AbortController();
-          var opts = Object.assign({}, options || {}, { signal: ctrl.signal });
-          var timer = setTimeout(function () {
-            try { ctrl.abort(); } catch (e) {}
-          }, ms);
-          return fetch(url, opts).finally(function () {
-            clearTimeout(timer);
-          });
-        }
-        return new Promise(function (resolve, reject) {
-          var done = false;
-          var timer = setTimeout(function () {
-            if (!done) {
-              done = true;
-              reject(new Error("Tiempo de espera agotado"));
-            }
-          }, ms);
-          fetch(url, options || {}).then(
-            function (res) {
-              if (!done) {
-                done = true;
-                clearTimeout(timer);
-                resolve(res);
-              }
-            },
-            function (err) {
-              if (!done) {
-                done = true;
-                clearTimeout(timer);
-                reject(err);
-              }
-            }
-          );
-        });
-      }
-
-      function getCloudEndpoints() {
-        var ws = encodeURIComponent(getWorkspaceKey());
-        return [
-          {
-            name: "ntfy.sh",
-            url: "https://ntfy.sh/" + ws + "_radar_state",
-            readUrl: "https://ntfy.sh/" + ws + "_radar_state/raw",
-            mode: "raw-post"
-          },
-          {
-            name: "keyvalue.immanuel.co",
-            url: "https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/" + ws + "/",
-            readUrl: "https://keyvalue.immanuel.co/api/KeyVal/GetValue/" + ws,
-            mode: "path-post-json"
-          },
-          {
-            name: "kvdb.io",
-            url: "https://kvdb.io/" + ws + "/state.json",
-            readUrl: "https://kvdb.io/" + ws + "/state.json",
-            mode: "json-post"
-          }
-        ];
-      }
+      var cloudSyncTimer = null;
+      var cloudSyncBusy = false;
 
       function safeReadStorage(key) {
         try {
           if (window && window.localStorage) {
             var val = window.localStorage.getItem(key);
-            if (val !== null) {
-              return val;
-            }
+            if (val !== null) return val;
           }
         } catch (err) {}
         return Object.prototype.hasOwnProperty.call(memoryFallback, key) ? memoryFallback[key] : null;
@@ -1746,142 +1675,6 @@
             return true;
           }
         } catch (err) {}
-        return false;
-      }
-
-      function serializeCloudPayload() {
-        return {
-          updatedAt: new Date().toISOString(),
-          leads: state.leads,
-          settings: state.settings
-        };
-      }
-
-      function applyCloudPayload(payload) {
-        if (!payload || typeof payload !== "object") return false;
-        var changed = false;
-
-        if (Array.isArray(payload.leads) && payload.leads.length > 0) {
-          state.leads = payload.leads;
-          safeWriteStorage(STORAGE_KEYS.leads, JSON.stringify(state.leads));
-          changed = true;
-        }
-
-        if (payload.settings && typeof payload.settings === "object") {
-          var mergedSettings = Object.assign({}, getDefaultSettings(), payload.settings);
-          var norm = normalizeModelConfig(mergedSettings.geminiModel, mergedSettings.geminiCustomModel);
-          mergedSettings.geminiModel = norm.geminiModel;
-          mergedSettings.geminiCustomModel = norm.geminiCustomModel;
-          state.settings = mergedSettings;
-          safeWriteStorage(STORAGE_KEYS.settings, JSON.stringify(state.settings));
-          changed = true;
-        }
-
-        return changed;
-      }
-
-      function parseCloudResponseText(rawText) {
-        if (!rawText) return null;
-        var txt = String(rawText).trim();
-        if (!txt) return null;
-        try {
-          var parsed = JSON.parse(txt);
-          if (typeof parsed === "string") {
-            return JSON.parse(parsed);
-          }
-          return parsed;
-        } catch (e) {
-          return null;
-        }
-      }
-
-      async function pushStateToCloud() {
-        if (cloudSyncInFlight) {
-          cloudSyncPending = true;
-          return false;
-        }
-        cloudSyncInFlight = true;
-        lastCloudSavedAt = Date.now();
-        var serialized = JSON.stringify(serializeCloudPayload());
-        var endpoints = getCloudEndpoints();
-        var savedOk = false;
-
-        try {
-          for (var i = 0; i < endpoints.length; i++) {
-            var ep = endpoints[i];
-            try {
-              var fetchOpts = { method: "POST" };
-              var targetUrl = ep.url;
-              if (ep.mode === "path-post-json") {
-                targetUrl = ep.url + encodeURIComponent(serialized);
-                fetchOpts.headers = { "Content-Type": "application/json" };
-              } else if (ep.mode === "json-post") {
-                fetchOpts.headers = { "Content-Type": "application/json" };
-                fetchOpts.body = serialized;
-              } else {
-                fetchOpts.headers = { "Content-Type": "text/plain;charset=UTF-8" };
-                fetchOpts.body = serialized;
-              }
-
-              var res = await fetchWithTimeout(targetUrl, fetchOpts, 2200);
-              if (res && res.ok) {
-                savedOk = true;
-                activeCloudEndpointName = ep.name;
-                lastCloudError = "";
-                break;
-              }
-            } catch (epErr) {
-              lastCloudError = epErr && epErr.message ? epErr.message : "Error de red";
-            }
-          }
-
-          if (savedOk) {
-            storageModeLabel = "CLOUD_SYNC";
-          } else {
-            storageModeLabel = "LOCAL_ONLY";
-          }
-          updateStorageBadge();
-          return savedOk;
-        } finally {
-          cloudSyncInFlight = false;
-          if (cloudSyncPending) {
-            cloudSyncPending = false;
-            pushStateToCloud();
-          }
-        }
-      }
-
-      async function pullStateFromCloud(forceRefresh) {
-        if (!forceRefresh && Date.now() - lastCloudSavedAt < 1200) {
-          return false;
-        }
-        var endpoints = getCloudEndpoints();
-        for (var i = 0; i < endpoints.length; i++) {
-          var ep = endpoints[i];
-          try {
-            var sep = ep.readUrl.indexOf("?") === -1 ? "?" : "&";
-            var res = await fetchWithTimeout(ep.readUrl + sep + "t=" + Date.now(), {
-              method: "GET",
-              cache: "no-store"
-            }, 2200);
-            if (!res || !res.ok) continue;
-            var txt = await res.text();
-            var data = parseCloudResponseText(txt);
-            if (data && typeof data === "object" && Array.isArray(data.leads) && data.leads.length > 0) {
-              var applied = applyCloudPayload(data);
-              if (applied) {
-                activeCloudEndpointName = ep.name;
-                storageModeLabel = "CLOUD_SYNC";
-                lastCloudError = "";
-                populateSettingsForm();
-                refreshUI();
-                return true;
-              }
-            }
-          } catch (err) {
-            lastCloudError = err && err.message ? err.message : "Error al leer nube";
-          }
-        }
         return false;
       }
 
@@ -1905,6 +1698,7 @@
 
       function getDefaultSettings() {
         return {
+          sheetUrl: "",
           tavilyKey: "",
           geminiKey: "",
           geminiModel: "gemini-4-hydrogen",
@@ -1961,21 +1755,351 @@
         leads: loadInitialLeads()
       };
 
-      function saveStateToStorage() {
+      function getSheetUrl() {
+        return String((state.settings && state.settings.sheetUrl) || "").trim();
+      }
+
+      function hasSheetConfig() {
+        return /^https:\/\/script\.google\.com\/macros\/s\//i.test(getSheetUrl()) || getSheetUrl().length > 15;
+      }
+
+      async function pullLeadsFromSheet(silent) {
+        var url = getSheetUrl();
+        if (!url) return false;
+        try {
+          var res = await fetch(url, { method: "GET", cache: "no-store" });
+          if (!res.ok) throw new Error("Google Sheets (" + res.status + ")");
+          var data = await res.json();
+          var rows = Array.isArray(data) ? data : (Array.isArray(data.leads) ? data.leads : []);
+          if (!rows || rows.length === 0) return false;
+
+          var existingById = {};
+          var existingByEmpresa = {};
+          for (var i = 0; i < state.leads.length; i++) {
+            existingById[state.leads[i].id] = state.leads[i];
+            if (state.leads[i].empresa) {
+              existingByEmpresa[String(state.leads[i].empresa).toLowerCase().trim()] = state.leads[i];
+            }
+          }
+
+          var mapped = [];
+          for (var r = 0; r < rows.length; r++) {
+            var row = rows[r] || {};
+            var emp = String(row.empresa || row.Empresa || "").trim();
+            if (!emp) continue;
+            var rid = String(row.id || row.Lead_ID || "").trim();
+            var prev = (rid && existingById[rid]) || existingByEmpresa[emp.toLowerCase()] || null;
+            var fuente = String(row.fuenteUrl || row.Fuente_URL || row.web || row.Web_URL || "").trim();
+
+            mapped.push({
+              id: rid || (prev && prev.id) || ("sheet-" + (r + 1)),
+              airtableRecordId: (prev && prev.airtableRecordId) || "",
+              isSample: false,
+              origen: String(row.origen || row.Origen || (prev && prev.origen) || "Sheets"),
+              usarComoReferencia: String(row.usarComoReferencia || row.Semilla || "").toUpperCase() === "TRUE" || String(row.Semilla || "").toUpperCase() === "SI",
+              relacionadaA: String(row.relacionadaA || row.Relacionada_A || ""),
+              empresa: emp,
+              vertical: String(row.vertical || row.Vertical || "Empresas & Marcas B2B"),
+              web: String(row.web || row.Web_URL || ""),
+              instagram: String(row.instagram || row.Instagram_URL || ""),
+              linkedin: String(row.linkedin || row.LinkedIn_URL || ""),
+              email: String(row.email || row.Email_Contacto || ""),
+              whatsapp: String(row.whatsapp || row.WhatsApp_Contacto || ""),
+              fuenteUrl: fuente,
+              fuentesExtra: fuente ? [fuente] : [],
+              resumen: String(row.resumen || row.Actividad_Resumen || ""),
+              deficit: String(row.deficit || row.Deficit_Detectado || ""),
+              servicioMatch: String(row.servicioMatch || row.Servicio_Match || "_Producción de Video"),
+              portfolioMatch: String(row.portfolioMatch || row.Link_Portfolio_Match || "https://estudioenjambre.com"),
+              asunto: String(row.asunto || row.Asunto_Mensaje || ("Propuesta para " + emp)),
+              mensaje: String(row.mensaje || row.Mensaje_Personalizado || ""),
+              estado: ALL_STATUSES.indexOf(String(row.estado || row.Estado || "")) !== -1 ? String(row.estado || row.Estado) : "Pendiente de revisión",
+              canalPreferido: String(row.canalPreferido || row.Canal_Preferido || "Email"),
+              fechaCreacion: String(row.fechaCreacion || row.Fecha_Creacion || new Date().toISOString())
+            });
+          }
+
+          if (mapped.length > 0) {
+            state.leads = mapped;
+            safeWriteStorage(STORAGE_KEYS.leads, JSON.stringify(state.leads));
+            refreshUI();
+            if (!silent) {
+              showToast("Planilla sincronizada (" + mapped.length + " prospectos)", "success");
+            }
+            return true;
+          }
+          return false;
+        } catch (err) {
+          if (!silent) {
+            showToast(err && err.message ? err.message : "Error al leer Google Sheets", "error");
+          }
+          return false;
+        }
+      }
+
+      async function pushLeadToSheet(lead) {
+        var url = getSheetUrl();
+        if (!url || !lead || !lead.empresa) return false;
+        try {
+          await fetch(url, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "upsert", lead: lead })
+          });
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+
+      function hasAirtableConfig() {
+        return Boolean(
+          String((state.settings && state.settings.airtableToken) || "").trim() &&
+          String((state.settings && state.settings.airtableBase) || "").trim()
+        );
+      }
+
+      function getAirtableEndpoint(recordId) {
+        var baseId = encodeURIComponent(String(state.settings.airtableBase || "").trim());
+        var tableName = encodeURIComponent(String(state.settings.airtableTable || "Prospectos").trim() || "Prospectos");
+        var url = "https://api.airtable.com/v0/" + baseId + "/" + tableName;
+        if (recordId) {
+          url += "/" + encodeURIComponent(String(recordId).trim());
+        }
+        return url;
+      }
+
+      function getAirtableHeaders() {
+        return {
+          Authorization: "Bearer " + String(state.settings.airtableToken || "").trim(),
+          "Content-Type": "application/json"
+        };
+      }
+
+      function leadToAirtableFields(lead) {
+        return {
+          Lead_ID: String(lead.id || ""),
+          Empresa: String(lead.empresa || ""),
+          Origen: String(lead.origen || "Manual"),
+          Semilla: lead.usarComoReferencia ? "SI" : "NO",
+          Relacionada_A: String(lead.relacionadaA || ""),
+          Vertical_Cliente: String(lead.vertical || ""),
+          Web_URL: String(lead.web || ""),
+          Instagram_URL: String(lead.instagram || ""),
+          LinkedIn_URL: String(lead.linkedin || ""),
+          Email_Contacto: String(lead.email || ""),
+          WhatsApp_Contacto: String(lead.whatsapp || ""),
+          Fuente_URL: String(lead.fuenteUrl || ""),
+          Actividad_Resumen: String(lead.resumen || ""),
+          Deficit_Detectado: String(lead.deficit || ""),
+          Servicio_Match: String(lead.servicioMatch || ""),
+          Link_Portfolio_Match: String(lead.portfolioMatch || ""),
+          Asunto_Mensaje: String(lead.asunto || ""),
+          Mensaje_Personalizado: String(lead.mensaje || ""),
+          Estado: String(lead.estado || "Pendiente de revisión"),
+          Canal_Preferido: String(lead.canalPreferido || "Email"),
+          Fecha_Creacion: String(lead.fechaCreacion || new Date().toISOString())
+        };
+      }
+
+      function airtableRecordToLead(rec, existingById, existingByEmpresa) {
+        var f = (rec && rec.fields) || {};
+        var empresa = String(f.Empresa || "").trim();
+        if (!empresa) return null;
+
+        var leadId = String(f.Lead_ID || "").trim();
+        var match = null;
+        if (leadId && existingById[leadId]) {
+          match = existingById[leadId];
+        } else if (existingByEmpresa[empresa.toLowerCase()]) {
+          match = existingByEmpresa[empresa.toLowerCase()];
+        }
+
+        var fuente = String(f.Fuente_URL || f.Web_URL || f.Instagram_URL || "").trim();
+
+        return {
+          id: (match && match.id) || leadId || "at-" + rec.id,
+          airtableRecordId: rec.id,
+          isSample: false,
+          origen: String(f.Origen || (match && match.origen) || "Nube"),
+          usarComoReferencia: String(f.Semilla || "").toUpperCase() === "SI",
+          relacionadaA: String(f.Relacionada_A || ""),
+          empresa: empresa,
+          vertical: String(f.Vertical_Cliente || "Empresas & Marcas B2B"),
+          web: String(f.Web_URL || ""),
+          instagram: String(f.Instagram_URL || ""),
+          linkedin: String(f.LinkedIn_URL || ""),
+          email: String(f.Email_Contacto || ""),
+          whatsapp: String(f.WhatsApp_Contacto || ""),
+          fuenteUrl: fuente,
+          fuentesExtra: fuente ? [fuente] : [],
+          resumen: String(f.Actividad_Resumen || ""),
+          deficit: String(f.Deficit_Detectado || ""),
+          servicioMatch: String(f.Servicio_Match || "_Producción de Video"),
+          portfolioMatch: String(f.Link_Portfolio_Match || "https://estudioenjambre.com"),
+          asunto: String(f.Asunto_Mensaje || ("Propuesta para " + empresa)),
+          mensaje: String(f.Mensaje_Personalizado || ""),
+          estado: ALL_STATUSES.indexOf(String(f.Estado || "")) !== -1 ? String(f.Estado) : "Pendiente de revisión",
+          canalPreferido: String(f.Canal_Preferido || "Email"),
+          fechaCreacion: String(f.Fecha_Creacion || (match && match.fechaCreacion) || new Date().toISOString())
+        };
+      }
+
+      async function fetchAllAirtableRecords() {
+        var records = [];
+        var offset = "";
+        do {
+          var url = getAirtableEndpoint() + "?pageSize=100" + (offset ? "&offset=" + encodeURIComponent(offset) : "");
+          var res = await fetch(url, {
+            method: "GET",
+            headers: getAirtableHeaders()
+          });
+          if (!res.ok) {
+            var errTxt = await res.text();
+            throw new Error("Airtable (" + res.status + "): " + errTxt.slice(0, 120));
+          }
+          var data = await res.json();
+          if (Array.isArray(data.records)) {
+            records = records.concat(data.records);
+          }
+          offset = data.offset || "";
+        } while (offset);
+        return records;
+      }
+
+      async function upsertLeadToAirtable(lead) {
+        if (!hasAirtableConfig() || !lead || !lead.empresa) return false;
+        var fields = leadToAirtableFields(lead);
+        try {
+          if (lead.airtableRecordId) {
+            var patchRes = await fetch(getAirtableEndpoint(lead.airtableRecordId), {
+              method: "PATCH",
+              headers: getAirtableHeaders(),
+              body: JSON.stringify({ fields: fields })
+            });
+            if (patchRes.ok) return true;
+          }
+          var postRes = await fetch(getAirtableEndpoint(), {
+            method: "POST",
+            headers: getAirtableHeaders(),
+            body: JSON.stringify({ fields: fields })
+          });
+          if (!postRes.ok) return false;
+          var created = await postRes.json();
+          if (created && created.id) {
+            lead.airtableRecordId = created.id;
+            safeWriteStorage(STORAGE_KEYS.leads, JSON.stringify(state.leads));
+          }
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      async function pullLeadsFromAirtable(silent) {
+        if (!hasAirtableConfig()) {
+          updateStorageBadge();
+          return false;
+        }
+        try {
+          var records = await fetchAllAirtableRecords();
+          var existingById = {};
+          var existingByEmpresa = {};
+          for (var i = 0; i < state.leads.length; i++) {
+            var item = state.leads[i];
+            existingById[item.id] = item;
+            if (item.empresa) {
+              existingByEmpresa[String(item.empresa).toLowerCase().trim()] = item;
+            }
+          }
+
+          var cloudLeads = [];
+          for (var r = 0; r < records.length; r++) {
+            var converted = airtableRecordToLead(records[r], existingById, existingByEmpresa);
+            if (converted) {
+              cloudLeads.push(converted);
+            }
+          }
+
+          if (cloudLeads.length > 0) {
+            state.leads = cloudLeads;
+            safeWriteStorage(STORAGE_KEYS.leads, JSON.stringify(state.leads));
+            refreshUI();
+            if (!silent) {
+              showToast("Sincronizado desde Airtable (" + cloudLeads.length + " prospectos)", "success");
+            }
+            return true;
+          } else {
+            // Si la tabla en Airtable está vacía, sube los prospectos actuales para inicializarla
+            for (var u = 0; u < state.leads.length; u++) {
+              await upsertLeadToAirtable(state.leads[u]);
+            }
+            if (!silent) {
+              showToast("Tabla inicializada en Airtable con tus prospectos actuales", "success");
+            }
+            return true;
+          }
+        } catch (err) {
+          if (!silent) {
+            showToast(err && err.message ? err.message : "No se pudo leer Airtable", "error");
+          }
+          return false;
+        }
+      }
+
+      function scheduleCloudSync(leadOrAll) {
         safeWriteStorage(STORAGE_KEYS.leads, JSON.stringify(state.leads));
         safeWriteStorage(STORAGE_KEYS.settings, JSON.stringify(state.settings));
         updateStorageBadge();
-        pushStateToCloud();
+
+        if (hasSheetConfig()) {
+          if (leadOrAll && typeof leadOrAll === "object" && leadOrAll.empresa) {
+            pushLeadToSheet(leadOrAll);
+          } else {
+            for (var sIdx = 0; sIdx < state.leads.length; sIdx++) {
+              pushLeadToSheet(state.leads[sIdx]);
+            }
+          }
+        }
+        if (!hasAirtableConfig()) return;
+        if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = setTimeout(async function () {
+          if (cloudSyncBusy) return;
+          cloudSyncBusy = true;
+          try {
+            if (leadOrAll && typeof leadOrAll === "object" && leadOrAll.empresa) {
+              await upsertLeadToAirtable(leadOrAll);
+            } else {
+              for (var i = 0; i < state.leads.length; i++) {
+                await upsertLeadToAirtable(state.leads[i]);
+              }
+            }
+          } finally {
+            cloudSyncBusy = false;
+          }
+        }, 350);
+      }
+
+      function saveStateToStorage(singleLead) {
+        safeWriteStorage(STORAGE_KEYS.leads, JSON.stringify(state.leads));
+        safeWriteStorage(STORAGE_KEYS.settings, JSON.stringify(state.settings));
+        updateStorageBadge();
+        scheduleCloudSync(singleLead || null);
       }
 
       function updateStorageBadge() {
         var pill = document.getElementById("storage-pill");
         if (!pill) return;
-        if (storageModeLabel === "CLOUD_SYNC") {
-          pill.textContent = "NUBE ACTIVA · TOCÁ PARA SINCRONIZAR";
+        if (hasSheetConfig()) {
+          pill.textContent = "NUBE SHEETS · AUTO-SYNC";
+          pill.className = "pill pill-live";
+        } else if (hasAirtableConfig()) {
+          pill.textContent = "NUBE AIRTABLE · TOCÁ PARA SINCRONIZAR";
           pill.className = "pill pill-live";
         } else {
-          pill.textContent = "SOLO LOCAL · TOCÁ PARA REINTENTAR";
+          pill.textContent = "SOLO LOCAL · CONFIGURÁ AIRTABLE";
           pill.className = "pill pill-storage";
         }
       }
@@ -2127,7 +2251,6 @@
         };
       }
 
-      /* Extractor determinístico de URLs, redes sociales, emails y teléfonos desde resultados de búsqueda */
       function extractSignalsFromSearchResults(results) {
         var signals = {
           emails: [],
@@ -2268,7 +2391,6 @@
         return res.json();
       }
 
-      /* Búsqueda multi-consulta para encontrar mejor web, redes sociales y contactos reales + registrar links fuente */
       async function deepResearchCompanyLive(companyName, seedHint) {
         var clean = String(companyName || "").trim();
         var hint = String(seedHint || "").trim();
@@ -2366,6 +2488,7 @@
 
           var leadData = {
             id: "lead-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+            airtableRecordId: "",
             isSample: false,
             origen: "Manual",
             usarComoReferencia: true,
@@ -2451,14 +2574,14 @@
           }
 
           state.leads.unshift(leadData);
-          saveStateToStorage();
+          saveStateToStorage(leadData);
           inputEl.value = "";
           refreshUI();
           switchTab("prospectos");
           document.getElementById("filter-status-select").value = "Pendiente de revisión";
           renderLeadsGrid();
           openLeadDrawer(leadData.id);
-          showToast('"' + leadData.empresa + '" investigada con trazabilidad de fuente', "success");
+          showToast('"' + leadData.empresa + '" investigada y guardada', "success");
         } catch (err) {
           showToast(err && err.message ? err.message : "Ocurrió un error al investigar", "error");
         } finally {
@@ -2516,10 +2639,10 @@
             if (!lead.fuenteUrl) {
               lead.fuenteUrl = lead.web || lead.instagram || buildGoogleSearchFallbackUrl(lead.empresa);
             }
-            showToast("Modo Demo: fuente de referencia asentada (activá APIs para rastreo web en vivo)", "info");
+            showToast("Modo Demo: fuente de referencia asentada", "info");
           }
 
-          saveStateToStorage();
+          saveStateToStorage(lead);
           refreshUI();
           openLeadDrawer(lead.id);
         } catch (err) {
@@ -2594,7 +2717,7 @@
               count +
               " prospectos reales en " +
               location +
-              " (incluyendo PyMEs, emprendedores o eventos de verano/fin de año si corresponde a la vertical) sin repetir estos nombres: " +
+              " sin repetir estos nombres: " +
               Object.keys(existingNames).join(", ") +
               ".\nResultados de búsqueda:\n" +
               snippets +
@@ -2621,6 +2744,7 @@
 
               state.leads.unshift({
                 id: "lead-" + Date.now() + "-" + idx + "-" + Math.random().toString(36).slice(2, 5),
+                airtableRecordId: "",
                 isSample: false,
                 origen: "Radar Auto",
                 usarComoReferencia: false,
@@ -2700,6 +2824,7 @@
               var m = buildCommercialMatch(cand.empresa, cand.vertical + " " + cand.servicioMatch);
               state.leads.unshift({
                 id: "lead-" + Date.now() + "-" + d + "-" + Math.random().toString(36).slice(2, 5),
+                airtableRecordId: "",
                 isSample: false,
                 origen: "Radar Auto",
                 usarComoReferencia: false,
@@ -2733,7 +2858,7 @@
           switchTab("prospectos");
           document.getElementById("filter-status-select").value = "Pendiente de revisión";
           renderLeadsGrid();
-          showToast("Radar listo: " + added + " prospectos agregados con link de fuente", "success");
+          showToast("Radar listo: " + added + " prospectos agregados", "success");
         } catch (err) {
           showToast(err && err.message ? err.message : "Error al ejecutar el radar", "error");
         } finally {
@@ -2779,7 +2904,7 @@
               criterion +
               "\nExtraé hasta 3 empresas relacionadas sin repetir: " +
               Object.keys(existingNames).join(", ") +
-              "\nResultados:\n" +
+              ".\nResultados:\n" +
               snippets +
               '\nDevolvé un JSON con "leads" (array con empresa, vertical, web, instagram, linkedin, email, whatsapp, fuenteUrl, resumen, deficit, servicioMatch, portfolioMatch, asunto, mensaje). ' +
               "Si no encontrás contacto directo, asentá siempre en fuenteUrl la URL_ORIGEN exacta de donde salió el dato.";
@@ -2797,6 +2922,7 @@
               var src = it.fuenteUrl || it.web || it.instagram || sig.sourceUrls[idx] || buildGoogleSearchFallbackUrl(it.empresa);
               state.leads.unshift({
                 id: "lead-" + Date.now() + "-rel-" + idx + "-" + Math.random().toString(36).slice(2, 5),
+                airtableRecordId: "",
                 isSample: false,
                 origen: "Relacionada",
                 usarComoReferencia: false,
@@ -2849,6 +2975,7 @@
               var fallbackSrc = buildGoogleSearchFallbackUrl(rc.empresa);
               state.leads.unshift({
                 id: "lead-" + Date.now() + "-rel-" + rIdx + "-" + Math.random().toString(36).slice(2, 5),
+                airtableRecordId: "",
                 isSample: false,
                 origen: "Relacionada",
                 usarComoReferencia: false,
@@ -3151,7 +3278,6 @@
               tdCont.appendChild(srcDiv);
             }
 
-            /* Selector manual de estado directamente en la base de datos */
             var tdEst = document.createElement("td");
             var statusSel = document.createElement("select");
             statusSel.className = getStatusSelectClass(lead.estado);
@@ -3172,7 +3298,7 @@
                 lead.usarComoReferencia = false;
               }
               statusSel.className = getStatusSelectClass(newVal);
-              saveStateToStorage();
+              saveStateToStorage(lead);
               updateKPIs();
               renderLeadsGrid();
               renderSeedsMemory();
@@ -3336,7 +3462,7 @@
         target.canalPreferido = document.getElementById("drawer-send-channel").value;
 
         renderDrawerSourceLinks(target);
-        saveStateToStorage();
+        saveStateToStorage(target);
         refreshUI();
         if (notify) {
           showToast('Cambios guardados para "' + target.empresa + '"', "success");
@@ -3349,7 +3475,7 @@
         if (!lead) return;
         lead.estado = "Descartado";
         lead.usarComoReferencia = false;
-        saveStateToStorage();
+        saveStateToStorage(lead);
         refreshUI();
         closeLeadDrawer();
         showToast('"' + lead.empresa + '" marcado como Descartado', "info");
@@ -3368,7 +3494,7 @@
 
         document.getElementById("drawer-subject").value = lead.asunto;
         document.getElementById("drawer-message").value = lead.mensaje;
-        saveStateToStorage();
+        saveStateToStorage(lead);
         showToast("Borrador regenerado", "info");
       }
 
@@ -3389,7 +3515,6 @@
         } catch (err) {}
       }
 
-      /* Envío automático de email vía EmailJS o Webhook, con fallback a Gmail Web Compose / mailto */
       async function sendEmailAutomatically(lead, subject, message) {
         var hasEmailJS =
           (state.settings.emailjsService || "").trim() &&
@@ -3448,7 +3573,6 @@
           return { mode: "AUTO_WEBHOOK" };
         }
 
-        /* Sin API/Webhook de despacho automático: abre Gmail redactado listo en 1 clic + copia respaldo */
         copyToClipboardSafe("Para: " + lead.email + "\nAsunto: " + subject + "\n\n" + message);
         var gmailUrl =
           "https://mail.google.com/mail/?view=cm&fs=1&to=" +
@@ -3493,7 +3617,7 @@
             if (dispatch.mode === "AUTO_EMAILJS" || dispatch.mode === "AUTO_WEBHOOK") {
               showToast("Mail enviado automáticamente a " + lead.email, "success");
             } else {
-              showToast("Gmail abierto redactado para " + lead.email + " (configurá EmailJS o Webhook para envío 100% silencioso)", "success");
+              showToast("Gmail abierto redactado para " + lead.email, "success");
             }
           } else {
             if (state.settings.webhookUrl) {
@@ -3542,9 +3666,8 @@
           var drawerStatusSel = document.getElementById("drawer-status-select");
           drawerStatusSel.value = "Enviado";
           drawerStatusSel.className = getStatusSelectClass("Enviado");
-          saveStateToStorage();
+          saveStateToStorage(lead);
           refreshUI();
-          syncSingleLeadToAirtable(lead);
         } catch (err) {
           showToast(err && err.message ? err.message : "Error al enviar el mensaje", "error");
         } finally {
@@ -3553,53 +3676,23 @@
         }
       }
 
-      async function syncSingleLeadToAirtable(lead) {
-        if (!state.settings.airtableToken || !state.settings.airtableBase) return false;
-        var table = encodeURIComponent(state.settings.airtableTable || "Prospectos");
-        var url = "https://api.airtable.com/v0/" + encodeURIComponent(state.settings.airtableBase.trim()) + "/" + table;
-        try {
-          var res = await fetch(url, {
-            method: "POST",
-            headers: {
-              Authorization: "Bearer " + state.settings.airtableToken.trim(),
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              fields: {
-                Empresa: lead.empresa,
-                Vertical_Cliente: lead.vertical,
-                Web_URL: lead.web,
-                Instagram_URL: lead.instagram,
-                LinkedIn_URL: lead.linkedin,
-                Email_Contacto: lead.email,
-                WhatsApp_Contacto: lead.whatsapp,
-                Fuente_URL: lead.fuenteUrl || "",
-                Actividad_Resumen: lead.resumen,
-                Deficit_Detectado: lead.deficit,
-                Servicio_Match: lead.servicioMatch,
-                Link_Portfolio_Match: lead.portfolioMatch,
-                Mensaje_Personalizado: lead.mensaje,
-                Estado: lead.estado
-              }
-            })
-          });
-          return res.ok;
-        } catch (err) {
-          return false;
-        }
-      }
-
       async function handleSyncAirtable() {
-        if (!state.settings.airtableToken || !state.settings.airtableBase) {
+        if (!hasAirtableConfig()) {
           showToast("Cargá Token y Base ID de Airtable en _Configuración", "error");
           return;
         }
-        var okCount = 0;
-        for (var i = 0; i < state.leads.length && i < 15; i++) {
-          var ok = await syncSingleLeadToAirtable(state.leads[i]);
-          if (ok) okCount++;
+        setBannerActivity(true, "Sincronizando con Airtable...");
+        try {
+          for (var i = 0; i < state.leads.length; i++) {
+            await upsertLeadToAirtable(state.leads[i]);
+          }
+          await pullLeadsFromAirtable(true);
+          showToast("Sincronización completa con Airtable (" + state.leads.length + " prospectos)", "success");
+        } catch (err) {
+          showToast(err && err.message ? err.message : "Error al sincronizar Airtable", "error");
+        } finally {
+          setBannerActivity(false, "");
         }
-        showToast("Airtable sincronizado: " + okCount + " registro(s)", okCount > 0 ? "success" : "info");
       }
 
       function triggerDownload(content, filename, mimeType) {
@@ -3689,11 +3782,12 @@
         document.getElementById("setting-airtable-token").value = state.settings.airtableToken || "";
         document.getElementById("setting-airtable-base").value = state.settings.airtableBase || "";
         document.getElementById("setting-airtable-table").value = state.settings.airtableTable || "Prospectos";
+        document.getElementById("setting-sheet-url").value = state.settings.sheetUrl || "";
         document.getElementById("setting-webhook-url").value = state.settings.webhookUrl || "";
         document.getElementById("last-discovery-label").textContent = state.settings.lastDiscoveryRun || "Aún no ejecutado en esta sesión";
       }
 
-      function handleSaveSettings(event) {
+      async function handleSaveSettings(event) {
         event.preventDefault();
         var norm = normalizeModelConfig(
           document.getElementById("setting-gemini-model").value,
@@ -3710,12 +3804,27 @@
         state.settings.airtableToken = (document.getElementById("setting-airtable-token").value || "").trim();
         state.settings.airtableBase = (document.getElementById("setting-airtable-base").value || "").trim();
         state.settings.airtableTable = (document.getElementById("setting-airtable-table").value || "").trim() || "Prospectos";
+        state.settings.sheetUrl = (document.getElementById("setting-sheet-url").value || "").trim();
         state.settings.webhookUrl = (document.getElementById("setting-webhook-url").value || "").trim();
 
-        saveStateToStorage();
+        safeWriteStorage(STORAGE_KEYS.settings, JSON.stringify(state.settings));
         populateSettingsForm();
         updateModeBadge();
-        showToast("Configuración guardada (" + getActiveGeminiModel() + ")", "success");
+        updateStorageBadge();
+
+        if (hasSheetConfig()) {
+          setBannerActivity(true, "Sincronizando con Google Sheets...");
+          await pullLeadsFromSheet(true);
+          setBannerActivity(false, "");
+          showToast("Configuración guardada y vinculada a Google Sheets", "success");
+        } else if (hasAirtableConfig()) {
+          setBannerActivity(true, "Conectando con Airtable...");
+          await pullLeadsFromAirtable(true);
+          setBannerActivity(false, "");
+          showToast("Configuración guardada y vinculada a Airtable", "success");
+        } else {
+          showToast("Configuración guardada (" + getActiveGeminiModel() + ")", "success");
+        }
       }
 
       async function handleTestLiveAPIs() {
@@ -3817,55 +3926,36 @@
         document.getElementById("setting-gemini-model").addEventListener("change", toggleCustomModelField);
         document.getElementById("settings-form").addEventListener("submit", handleSaveSettings);
         document.getElementById("test-live-apis-btn").addEventListener("click", handleTestLiveAPIs);
-      }
 
-      var storagePillEl = document.getElementById("storage-pill");
-      if (storagePillEl) {
-        storagePillEl.style.cursor = "pointer";
-        storagePillEl.addEventListener("click", async function () {
-          setBannerActivity(true, "Sincronizando estado con la nube...");
-          var guardTimer = setTimeout(function () {
-            setBannerActivity(false, "");
-            updateStorageBadge();
-          }, 5000);
-          try {
-            var pulled = await pullStateFromCloud(true);
-            if (!pulled) {
-              var pushed = await pushStateToCloud();
-              showToast(
-                pushed
-                  ? "Estado subido a la nube (" + activeCloudEndpointName + ")"
-                  : "Guardado en este dispositivo (sin respuesta de nube externa)",
-                pushed ? "success" : "info"
-              );
-            } else {
-              showToast("Datos actualizados desde la nube (" + activeCloudEndpointName + ")", "success");
+        var storagePillEl = document.getElementById("storage-pill");
+        if (storagePillEl) {
+          storagePillEl.style.cursor = "pointer";
+          storagePillEl.addEventListener("click", async function () {
+            if (hasSheetConfig()) {
+              setBannerActivity(true, "Sincronizando con Google Sheets...");
+              await pullLeadsFromSheet(false);
+              setBannerActivity(false, "");
+              return;
             }
-          } catch (e) {
-            showToast("Guardado en este dispositivo", "info");
-          } finally {
-            clearTimeout(guardTimer);
+            if (!hasAirtableConfig()) {
+              switchTab("configuracion");
+              showToast("Pegá la URL de Google Sheets o Token/Base de Airtable", "info");
+              return;
+            }
+            setBannerActivity(true, "Sincronizando con Airtable...");
+            await pullLeadsFromAirtable(false);
             setBannerActivity(false, "");
-            updateStorageBadge();
-          }
-        });
+          });
+        }
       }
 
       bindEvents();
       populateSettingsForm();
       refreshUI();
-      pullStateFromCloud(true);
-      if (typeof document !== "undefined") {
-        document.addEventListener("visibilitychange", function () {
-          if (!document.hidden) {
-            pullStateFromCloud(false);
-          }
-        });
-      }
-      if (typeof window !== "undefined") {
-        window.addEventListener("focus", function () {
-          pullStateFromCloud(false);
-        });
+      if (hasSheetConfig()) {
+        pullLeadsFromSheet(true);
+      } else if (hasAirtableConfig()) {
+        pullLeadsFromAirtable(true);
       }
     })();
   </script>

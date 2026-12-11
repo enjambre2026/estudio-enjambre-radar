@@ -1038,7 +1038,7 @@
             <div class="brand-title-row">
               <h1 class="brand-title">ESTUDIO ENJAMBRE <span>// RADAR B2B</span></h1>
               <span id="mode-pill" class="pill pill-demo">MODO DEMO</span>
-              <span id="storage-pill" class="pill pill-storage">ALMACENAMIENTO LOCAL</span>
+              <span id="storage-pill" class="pill pill-storage">NUBE COMPARTIDA</span>
             </div>
             <p class="brand-sub">Córdoba &amp; Argentina · _Verticales Audiovisuales · Outbound Asistido (estudioenjambre.com)</p>
           </div>
@@ -1646,20 +1646,21 @@
       ];
 
       var memoryFallback = {};
-      var storageModeLabel = "LOCALSTORAGE";
+      var storageModeLabel = "CLOUD_SYNC";
+      var CLOUD_SYNC_URL = "https://kvdb.io/EnjambreRadarB2B2026v3/state.json";
+      var cloudSyncInFlight = false;
+      var cloudSyncPending = false;
+      var lastCloudSavedAt = 0;
 
       function safeReadStorage(key) {
         try {
           if (window && window.localStorage) {
             var val = window.localStorage.getItem(key);
             if (val !== null) {
-              storageModeLabel = "LOCALSTORAGE";
               return val;
             }
           }
-        } catch (err) {
-          storageModeLabel = "MEMORIA RAM";
-        }
+        } catch (err) {}
         return Object.prototype.hasOwnProperty.call(memoryFallback, key) ? memoryFallback[key] : null;
       }
 
@@ -1668,12 +1669,94 @@
         try {
           if (window && window.localStorage) {
             window.localStorage.setItem(key, String(value));
-            storageModeLabel = "LOCALSTORAGE";
+            return true;
+          }
+        } catch (err) {}
+        return false;
+      }
+
+      function serializeCloudPayload() {
+        return {
+          updatedAt: new Date().toISOString(),
+          leads: state.leads,
+          settings: state.settings
+        };
+      }
+
+      function applyCloudPayload(payload) {
+        if (!payload || typeof payload !== "object") return false;
+        var changed = false;
+
+        if (Array.isArray(payload.leads) && payload.leads.length > 0) {
+          state.leads = payload.leads;
+          safeWriteStorage(STORAGE_KEYS.leads, JSON.stringify(state.leads));
+          changed = true;
+        }
+
+        if (payload.settings && typeof payload.settings === "object") {
+          var mergedSettings = Object.assign({}, getDefaultSettings(), payload.settings);
+          var norm = normalizeModelConfig(mergedSettings.geminiModel, mergedSettings.geminiCustomModel);
+          mergedSettings.geminiModel = norm.geminiModel;
+          mergedSettings.geminiCustomModel = norm.geminiCustomModel;
+          state.settings = mergedSettings;
+          safeWriteStorage(STORAGE_KEYS.settings, JSON.stringify(state.settings));
+          changed = true;
+        }
+
+        return changed;
+      }
+
+      async function pushStateToCloud() {
+        if (cloudSyncInFlight) {
+          cloudSyncPending = true;
+          return false;
+        }
+        cloudSyncInFlight = true;
+        lastCloudSavedAt = Date.now();
+        try {
+          var res = await fetch(CLOUD_SYNC_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(serializeCloudPayload())
+          });
+          if (res.ok) {
+            storageModeLabel = "CLOUD_SYNC";
+            updateStorageBadge();
             return true;
           }
         } catch (err) {
-          storageModeLabel = "MEMORIA RAM";
+        } finally {
+          cloudSyncInFlight = false;
+          if (cloudSyncPending) {
+            cloudSyncPending = false;
+            pushStateToCloud();
+          }
         }
+        return false;
+      }
+
+      async function pullStateFromCloud(forceRefresh) {
+        if (!forceRefresh && Date.now() - lastCloudSavedAt < 1500) {
+          return false;
+        }
+        try {
+          var cacheBust = "?t=" + Date.now();
+          var res = await fetch(CLOUD_SYNC_URL + cacheBust, {
+            method: "GET",
+            cache: "no-store"
+          });
+          if (!res.ok) return false;
+          var data = await res.json();
+          if (data && typeof data === "object" && Array.isArray(data.leads) && data.leads.length > 0) {
+            var applied = applyCloudPayload(data);
+            if (applied) {
+              storageModeLabel = "CLOUD_SYNC";
+              populateSettingsForm();
+              refreshUI();
+              return true;
+            }
+          }
+        } catch (err) {}
         return false;
       }
 
@@ -1757,12 +1840,13 @@
         safeWriteStorage(STORAGE_KEYS.leads, JSON.stringify(state.leads));
         safeWriteStorage(STORAGE_KEYS.settings, JSON.stringify(state.settings));
         updateStorageBadge();
+        pushStateToCloud();
       }
 
       function updateStorageBadge() {
         var pill = document.getElementById("storage-pill");
         if (!pill) return;
-        pill.textContent = storageModeLabel === "LOCALSTORAGE" ? "STORAGE LOCAL ACTIVO" : "MEMORIA RAM ACTIVA";
+        pill.textContent = storageModeLabel === "CLOUD_SYNC" ? "NUBE COMPARTIDA ACTIVA" : "RESPALDO LOCAL";
       }
 
       function getActiveGeminiModel() {
@@ -3607,6 +3691,19 @@
       bindEvents();
       populateSettingsForm();
       refreshUI();
+      pullStateFromCloud(true);
+      if (typeof document !== "undefined") {
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden) {
+            pullStateFromCloud(false);
+          }
+        });
+      }
+      if (typeof window !== "undefined") {
+        window.addEventListener("focus", function () {
+          pullStateFromCloud(false);
+        });
+      }
     })();
   </script>
 </body>

@@ -1,1808 +1,933 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="dark">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Estudio Enjambre // Radar B2B — Outbound Audiovisual Córdoba</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESTUDIO ENJAMBRE // RADAR B2B</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'system-ui', 'sans-serif'],
+          display: ['Space Grotesk', 'Inter', 'sans-serif'],
+          mono: ['JetBrains Mono', 'monospace'],
+        }
+      }
+    }
+  };
+</script>
 <style>
-  :root {
-    --bg: #0c0d10;
-    --panel: #13151a;
-    --panel-2: #191c23;
-    --border: #262a34;
-    --text: #f3f4f6;
-    --muted: #9ca3af;
-    --accent: #f59e0b;
-    --accent-hover: #d97706;
-    --accent-soft: rgba(245, 158, 11, 0.14);
-    --ok: #10b981;
-    --warn: #eab308;
-    --err: #ef4444;
-    --info: #38bdf8;
-  }
-  * { box-sizing: border-box; }
+  :root { color-scheme: dark; }
   body {
-    margin: 0;
-    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.45;
+    background-color: #090A0D;
+    color: #E5E7EB;
+    font-family: 'Inter', system-ui, sans-serif;
   }
-  .container {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 18px 20px 64px;
-  }
-  .topbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    padding: 14px 18px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    margin-bottom: 16px;
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .logo-box {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: var(--accent-soft);
-    border: 1px solid rgba(245, 158, 11, 0.45);
-    color: var(--accent);
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-    font-size: 15px;
-    letter-spacing: -0.02em;
-  }
-  .brand-title {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    font-weight: 700;
-    font-size: 16px;
-    letter-spacing: 0.02em;
-  }
-  .badge {
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 999px;
-    letter-spacing: 0.04em;
-    border: 1px solid var(--border);
-    background: var(--panel-2);
-    color: var(--muted);
-  }
-  .badge.live {
-    color: #34d399;
-    border-color: rgba(16, 185, 129, 0.45);
-    background: rgba(16, 185, 129, 0.12);
-  }
-  .badge.demo {
-    color: #fbbf24;
-    border-color: rgba(245, 158, 11, 0.4);
-    background: rgba(245, 158, 11, 0.12);
-  }
-  .brand-sub {
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-  .nav-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    background: var(--bg);
-    padding: 4px;
-    border-radius: 11px;
-    border: 1px solid var(--border);
-  }
-  .tab-btn {
-    background: transparent;
-    color: var(--muted);
-    border: none;
-    padding: 8px 13px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .tab-btn:hover { color: var(--text); background: var(--panel-2); }
-  .tab-btn.active {
-    background: var(--accent);
-    color: #111827;
-  }
-  .tab-count {
-    font-size: 11px;
-    padding: 1px 6px;
-    border-radius: 999px;
-    background: rgba(0,0,0,0.22);
-    color: inherit;
-  }
-  .quick-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 16px;
-  }
-  .quick-input {
-    flex: 1 1 320px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 12px 14px;
-    border-radius: 11px;
-    font-size: 14px;
-    outline: none;
-  }
-  .quick-input:focus { border-color: var(--accent); }
-  .btn {
-    background: var(--panel-2);
-    color: var(--text);
-    border: 1px solid var(--border);
-    padding: 10px 15px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-  }
-  .btn:hover { border-color: #4b5563; background: #222630; }
-  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-  .btn-primary {
-    background: var(--accent);
-    color: #111827;
-    border-color: var(--accent);
-  }
-  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-  .kpis {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 12px;
-    margin-bottom: 18px;
-  }
-  .kpi {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 16px;
-  }
-  .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
-  .kpi-val { font-size: 26px; font-weight: 800; margin: 4px 0 2px; }
-  .kpi-sub { font-size: 12px; color: var(--muted); }
-  .grid-2 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-    gap: 16px;
-  }
-  .panel {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 18px;
-  }
-  .panel-title {
-    margin: 0 0 6px;
-    font-size: 16px;
-    font-weight: 700;
-  }
-  .panel-desc {
-    margin: 0 0 14px;
-    font-size: 13px;
-    color: var(--muted);
-  }
-  .field { margin-bottom: 12px; }
-  .field label {
-    display: block;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--muted);
-    margin-bottom: 5px;
-  }
-  input[type="text"], input[type="password"], input[type="email"], input[type="url"], select, textarea {
-    width: 100%;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 10px 12px;
-    border-radius: 9px;
-    font-size: 13px;
-    font-family: inherit;
-    outline: none;
-  }
-  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-  textarea { min-height: 92px; resize: vertical; }
-  .lead-card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 15px 16px;
-    margin-bottom: 10px;
-    cursor: pointer;
-    transition: border-color 0.15s ease;
-  }
-  .lead-card:hover { border-color: rgba(245, 158, 11, 0.55); }
-  .lead-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 6px;
-  }
-  .lead-name { font-size: 15px; font-weight: 700; }
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    color: var(--muted);
-  }
-  .pill.seed { color: #fbbf24; border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); }
-  .pill.sent { color: #34d399; border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.12); }
-  .pill.pending { color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.1); }
-  .pill.discarded { color: #f87171; border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.1); }
-  .meta-line {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 8px;
-  }
-  .meta-line a { color: #fbbf24; text-decoration: none; }
-  .meta-line a:hover { text-decoration: underline; }
-  .source-box {
-    background: var(--bg);
-    border: 1px dashed #374151;
-    border-radius: 8px;
-    padding: 8px 11px;
-    font-size: 12px;
-    color: #d1d5db;
-    margin-top: 8px;
-  }
-  .source-box a { color: #38bdf8; word-break: break-all; }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-  }
-  th, td {
-    text-align: left;
-    padding: 10px 10px;
-    border-bottom: 1px solid var(--border);
-    vertical-align: top;
-  }
-  th {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--muted);
-  }
-  .drawer-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.72);
-    display: none;
-    justify-content: flex-end;
-    z-index: 50;
-  }
-  .drawer-backdrop.open { display: flex; }
-  .drawer {
-    width: min(580px, 100vw);
-    height: 100%;
-    background: var(--panel);
-    border-left: 1px solid var(--border);
-    padding: 20px;
-    overflow-y: auto;
-  }
-  .drawer-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 16px;
-  }
-  .row-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 12px;
-  }
-  .toast-wrap {
-    position: fixed;
-    right: 18px;
-    bottom: 18px;
-    z-index: 100;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    max-width: 440px;
-  }
-  .toast {
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--accent);
-    color: var(--text);
-    padding: 11px 14px;
-    border-radius: 10px;
-    font-size: 13px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.45);
-  }
-  .toast.ok { border-left-color: var(--ok); }
-  .toast.err { border-left-color: var(--err); }
-  .log-box {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 12px;
-    color: #d1d5db;
-    white-space: pre-wrap;
-    max-height: 280px;
-    overflow-y: auto;
-  }
-  .checkbox-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    margin: 10px 0;
-  }
-  .checkbox-row input { width: auto; }
-  .hidden { display: none !important; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #090A0D; }
+  ::-webkit-scrollbar-thumb { background: #262932; border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3A3F4B; }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
 </style>
 </head>
-<body>
-<div class="container">
-  <header class="topbar">
-    <div class="brand">
-      <div class="logo-box">{E}</div>
-      <div>
-        <div class="brand-title">
-          <span>ESTUDIO ENJAMBRE // RADAR B2B</span>
-          <span id="modeBadge" class="badge demo">MODO DEMO</span>
-          <span id="storageBadge" class="badge">PERSISTENCIA ACTIVA</span>
+<body class="min-h-screen bg-[#090A0D] text-zinc-100 antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 space-y-4">
+
+    <!-- TOP BAR -->
+    <header class="bg-[#0E1015] border border-[#1E222D] rounded-xl px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-[#161922] border border-amber-500/50 flex items-center justify-center font-mono text-xs font-bold text-amber-400">
+          {E}
         </div>
-        <div class="brand-sub">Córdoba &amp; Región · Audiovisual B2B, Dron FPV, Obras, Eventos Fin de Año/Verano &amp; PyMEs</div>
-      </div>
-    </div>
-
-    <nav class="nav-tabs" aria-label="Navegación principal">
-      <button class="tab-btn active" data-tab="bandeja" onclick="switchTab('bandeja')">
-        {Bandeja} <span id="countBandeja" class="tab-count">0</span>
-      </button>
-      <button class="tab-btn" data-tab="descubrir" onclick="switchTab('descubrir')">
-        _Descubrir Leads
-      </button>
-      <button class="tab-btn" data-tab="base" onclick="switchTab('base')">
-        {Base_Datos} <span id="countBase" class="tab-count">0</span>
-      </button>
-      <button class="tab-btn" data-tab="config" onclick="switchTab('config')">
-        _Configuración
-      </button>
-    </nav>
-  </header>
-
-  <section class="quick-bar" aria-label="Carga rápida de prospecto">
-    <input
-      id="quickLeadInput"
-      class="quick-input"
-      type="text"
-      placeholder="Agregar prospecto con 1 solo dato: nombre de empresa, web, @instagram o link de LinkedIn..."
-      onkeydown="if(event.key==='Enter') handleQuickInvestigate()"
-    />
-    <button id="btnQuickInvestigate" class="btn btn-primary" onclick="handleQuickInvestigate()">
-      Investigar y Redactar
-    </button>
-  </section>
-
-  <section class="kpis" aria-label="Métricas del radar">
-    <div class="kpi">
-      <div class="kpi-label">Pendientes de revisión</div>
-      <div id="kpiPending" class="kpi-val">0</div>
-      <div class="kpi-sub">Listos para validar y enviar</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Semillas en memoria</div>
-      <div id="kpiSeeds" class="kpi-val">0</div>
-      <div class="kpi-sub">Guían búsquedas automáticas</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Mensajes enviados</div>
-      <div id="kpiSent" class="kpi-val">0</div>
-      <div class="kpi-sub">Outreach confirmado</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Total en base</div>
-      <div id="kpiTotal" class="kpi-val">0</div>
-      <div class="kpi-sub">Prospectos registrados</div>
-    </div>
-  </section>
-
-  <!-- TAB 1: BANDEJA -->
-  <main id="tab-bandeja">
-    <div class="panel" style="margin-bottom: 14px;">
-      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
         <div>
-          <h2 class="panel-title">{Bandeja_de_Prospección}</h2>
-          <p class="panel-desc" style="margin:0;">Hacé clic en cualquier ficha para revisar redes, web, contactos, fuente de origen, editar el mensaje, buscar empresas relacionadas o enviar.</p>
-        </div>
-        <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <input id="filterBandejaText" type="text" style="width:220px;" placeholder="Filtrar empresa, rubro o fuente..." oninput="renderBandeja()" />
-          <select id="filterBandejaVertical" style="width:210px;" onchange="renderBandeja()">
-            <option value="">Todas las verticales</option>
-            <option value="Producción de Video">Producción de Video</option>
-            <option value="Cobertura de Eventos">Cobertura de Eventos (Fin de Año / Verano)</option>
-            <option value="Seguimiento de Obras">Seguimiento de Obras</option>
-            <option value="Dron FPV">Dron FPV</option>
-            <option value="PyMEs y Emprendedores">PyMEs y Emprendedores</option>
-            <option value="Fotografía">Fotografía</option>
-            <option value="Diseño Web/Gráfico/Motion">Diseño Web/Gráfico/Motion</option>
-          </select>
-          <select id="filterBandejaStatus" style="width:185px;" onchange="renderBandeja()">
-            <option value="Pendiente de revisión">Pendiente de revisión</option>
-            <option value="Todos">Todos los estados</option>
-            <option value="Enviado">Enviado</option>
-            <option value="En seguimiento">En seguimiento</option>
-            <option value="Respondido">Respondido</option>
-            <option value="Cerrado">Cerrado</option>
-            <option value="Descartado">Descartado</option>
-          </select>
-        </div>
-      </div>
-    </div>
-    <div id="bandejaList"></div>
-  </main>
-
-  <!-- TAB 2: DESCUBRIR LEADS -->
-  <section id="tab-descubrir" class="hidden">
-    <div class="grid-2">
-      <div class="panel">
-        <h2 class="panel-title">Radar Automático B2B</h2>
-        <p class="panel-desc">Descubrí empresas, desarrollistas, organizadores de eventos (incluyendo fiestas de fin de año, brindis y eventos de verano) y PyMEs/emprendedores con potencial audiovisual.</p>
-
-        <div class="field">
-          <label>Vertical objetivo</label>
-          <select id="radarVertical">
-            <option value="Cobertura de Eventos">Cobertura de Eventos (Fiestas de Fin de Año, Verano, Corporativos)</option>
-            <option value="PyMEs y Emprendedores">PyMEs y Emprendedores</option>
-            <option value="Seguimiento de Obras">Seguimiento de Obras y Desarrollismo</option>
-            <option value="Dron FPV">Dron FPV / Arquitectura / Industria</option>
-            <option value="Producción de Video">Producción de Video Corporativo / Agencias</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>Zona / Foco estacional o temático</label>
-          <input id="radarFocus" type="text" value="Córdoba — Fiestas de fin de año, eventos de verano, empresas y PyMEs" placeholder="Ej: Córdoba capital, Carlos Paz, fiestas de fin de año, verano, obras..." />
-        </div>
-
-        <div class="field">
-          <label>Cantidad de prospectos por tanda</label>
-          <select id="radarCount">
-            <option value="3" selected>3 prospectos</option>
-            <option value="5">5 prospectos</option>
-          </select>
-        </div>
-
-        <label class="checkbox-row">
-          <input id="radarUseSeeds" type="checkbox" checked />
-          <span>Priorizar perfiles similares a mis cargas manuales / semillas en memoria</span>
-        </label>
-
-        <div class="row-actions">
-          <button id="btnRunRadar" class="btn btn-primary" onclick="runRadar()">Ejecutar Radar Ahora</button>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2 class="panel-title">Carga Manual / Semilla de Referencia</h2>
-        <p class="panel-desc">Cargá un cliente real o prospecto (incluyendo <strong>PyMEs y Emprendedores</strong> o clientes de <strong>Eventos de fin de año / verano</strong>). Si lo marcás como semilla, orienta futuras búsquedas.</p>
-
-        <div class="field">
-          <label>Nombre de empresa o emprendimiento</label>
-          <input id="manualName" type="text" placeholder="Ej: Parador Serranías / Bodega del Valle / Emprendimiento Mate &amp; Co" />
-        </div>
-
-        <div class="field">
-          <label>Vertical / Segmento</label>
-          <select id="manualVertical">
-            <option value="PyMEs y Emprendedores">PyMEs y Emprendedores</option>
-            <option value="Cobertura de Eventos">Cobertura de Eventos (Fin de Año / Verano)</option>
-            <option value="Seguimiento de Obras">Seguimiento de Obras</option>
-            <option value="Dron FPV">Dron FPV</option>
-            <option value="Producción de Video">Producción de Video</option>
-            <option value="Fotografía">Fotografía</option>
-            <option value="Diseño Web/Gráfico/Motion">Diseño Web/Gráfico/Motion</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>Sitio web, red social o link de fuente</label>
-          <input id="manualUrl" type="text" placeholder="https://... o @usuario en Instagram / LinkedIn" />
-        </div>
-
-        <div class="field">
-          <label>Contacto (Mail / Teléfono / WhatsApp / LinkedIn)</label>
-          <input id="manualContact" type="text" placeholder="Ej: ventas@empresa.com · +54 9 351..." />
-        </div>
-
-        <div class="field">
-          <label>Contexto / Notas (ej: evento de fin de año, temporada de verano, PyME en expansión)</label>
-          <textarea id="manualNotes" placeholder="Describí qué hacen, si tienen evento de fin de año o temporada de verano, o qué servicio audiovisual encaja..."></textarea>
-        </div>
-
-        <label class="checkbox-row">
-          <input id="manualIsSeed" type="checkbox" checked />
-          <span>Guardar como semilla en memoria para orientar el radar y empresas relacionadas</span>
-        </label>
-
-        <div class="row-actions">
-          <button class="btn btn-primary" onclick="saveManualLead()">Guardar Prospecto</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="panel" style="margin-top: 16px;">
-      <h2 class="panel-title">Bitácora de Ejecución</h2>
-      <div id="executionLog" class="log-box">Aún no ejecutado en esta sesión.</div>
-    </div>
-  </section>
-
-  <!-- TAB 3: BASE DE DATOS -->
-  <section id="tab-base" class="hidden">
-    <div class="panel">
-      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
-        <div>
-          <h2 class="panel-title">{Base_Datos_de_Prospectos}</h2>
-          <p class="panel-desc" style="margin:0;">Cambiá el estado de cualquier prospecto directamente desde la tabla, abrilo para ver sus redes/contactos/fuente o exportá el respaldo.</p>
-        </div>
-        <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <input id="filterBaseText" type="text" style="width:220px;" placeholder="Buscar en toda la base..." oninput="renderBaseTable()" />
-          <select id="filterBaseStatus" style="width:185px;" onchange="renderBaseTable()">
-            <option value="">Todos los estados</option>
-            <option value="Pendiente de revisión">Pendiente de revisión</option>
-            <option value="En seguimiento">En seguimiento</option>
-            <option value="Enviado">Enviado</option>
-            <option value="Respondido">Respondido</option>
-            <option value="Cerrado">Cerrado</option>
-            <option value="Descartado">Descartado</option>
-          </select>
-          <button class="btn btn-sm" onclick="exportJsonBackup()">Exportar JSON</button>
-        </div>
-      </div>
-
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Empresa / Segmento</th>
-              <th>Web · Redes · Contactos</th>
-              <th>Fuente de Origen</th>
-              <th>Estado (Manual)</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody id="baseTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- TAB 4: CONFIGURACIÓN -->
-  <section id="tab-config" class="hidden">
-    <div class="grid-2">
-      <div class="panel">
-        <h2 class="panel-title">1. APIs de Búsqueda e IA (Modo En Vivo)</h2>
-        <p class="panel-desc">Guardá tus claves en este navegador y espacio de trabajo para búsquedas reales con Tavily y redacción/análisis con Gemini.</p>
-
-        <div class="field">
-          <label>ID de Espacio de Trabajo (Compartido en el equipo)</label>
-          <input id="cfgWorkspaceKey" type="text" placeholder="estudio-enjambre-cordoba" />
-        </div>
-
-        <div class="field">
-          <label>Tavily API Key (tvly-...)</label>
-          <input id="cfgTavilyKey" type="password" placeholder="Pegá aquí tu clave de Tavily (tvly-...)" />
-        </div>
-
-        <div class="field">
-          <label>Gemini API Key (AIza...)</label>
-          <input id="cfgGeminiKey" type="password" placeholder="Pegá aquí tu clave de Gemini (AIza...)" />
-        </div>
-
-        <div class="field">
-          <label>Modelo Gemini</label>
-          <select id="cfgGeminiModel">
-            <option value="gemini-4-hydrogen">gemini-4-hydrogen (Recomendado · Rápido y preciso)</option>
-            <option value="gemini-4-neon">gemini-4-neon</option>
-            <option value="gemini-4-carbon">gemini-4-carbon</option>
-            <option value="gemini-3.8-flash">gemini-3.8-flash</option>
-            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>ID de Modelo Personalizado (Opcional)</label>
-          <input id="cfgCustomModel" type="text" placeholder="Si querés forzar otro ID de modelo activo, escribilo acá" />
-        </div>
-
-        <div class="field">
-          <label>Perfil Comercial de Estudio Enjambre</label>
-          <textarea id="cfgStudioProfile"></textarea>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2 class="panel-title">2. Envío Automático de Mail y Webhooks</h2>
-        <p class="panel-desc">Cuando selecciones <strong>Mail</strong> como canal y hagas clic en enviar, la app enviará automáticamente al endpoint configurado (Make, Zapier, n8n, Google Apps Script o backend propio) y registrará el envío.</p>
-
-        <div class="field">
-          <label>Endpoint / Webhook de Envío Automático de Mail (POST JSON)</label>
-          <input id="cfgMailWebhook" type="url" placeholder="https://hook.make.com/... o https://script.google.com/macros/s/.../exec" />
-        </div>
-
-        <div class="field">
-          <label>Remitente / Correo de Salida de Referencia</label>
-          <input id="cfgSenderEmail" type="email" placeholder="hola@estudioenjambre.com" />
-        </div>
-
-        <div class="field">
-          <label>Webhook General de CRM / Airtable (Opcional)</label>
-          <input id="cfgCrmWebhook" type="url" placeholder="https://..." />
-        </div>
-
-        <div class="row-actions" style="margin-top: 18px;">
-          <button class="btn" onclick="testLiveConnections()">Probar Conexiones</button>
-          <button class="btn btn-primary" onclick="saveConfig()">Guardar Configuración</button>
-        </div>
-      </div>
-    </div>
-  </section>
-</div>
-
-<!-- DRAWER DETALLE -->
-<div id="drawerBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeDrawer()">
-  <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
-    <div class="drawer-head">
-      <div>
-        <h3 id="drawerTitle" style="margin:0; font-size:18px;">Detalle del Prospecto</h3>
-        <div id="drawerSubtitle" style="font-size:12px; color:var(--muted);"></div>
-      </div>
-      <button class="btn btn-sm" onclick="closeDrawer()">Cerrar ✕</button>
-    </div>
-
-    <div id="drawerBody"></div>
-  </div>
-</div>
-
-<!-- TOASTS -->
-<div id="toastWrap" class="toast-wrap"></div>
-
-<script>
-const STORAGE_PREFIX = "estudio_enjambre_radar_v3_";
-const FALLBACK_MODELS = [
-  "gemini-4-hydrogen",
-  "gemini-4-neon",
-  "gemini-4-carbon",
-  "gemini-3.8-flash",
-  "gemini-3.5-flash-lite"
-];
-
-const DEFAULT_PROFILE =
-  "Estudio Enjambre (estudioenjambre.com) es una productora audiovisual multimedia con base en Córdoba, Argentina. " +
-  "Verticales: _Producción de Video, _Cobertura de Eventos (incluyendo fiestas de fin de año, brindis corporativos, cierres de ciclo y eventos de verano), " +
-  "_Seguimiento de Obras, _Dron FPV, _PyMEs y Emprendedores, _Fotografía y _Diseño Web/Gráfico/Motion.";
-
-const DEFAULT_CONFIG = {
-  workspaceKey: "estudio-enjambre-cordoba",
-  tavilyKey: "",
-  geminiKey: "",
-  geminiModel: "gemini-4-hydrogen",
-  customModel: "",
-  studioProfile: DEFAULT_PROFILE,
-  mailWebhook: "",
-  senderEmail: "hola@estudioenjambre.com",
-  crmWebhook: ""
-};
-
-const SEED_LEADS = [
-  {
-    id: "lead-seed-1",
-    empresa: "Grupo Alturas Desarrollos",
-    vertical: "Seguimiento de Obras",
-    ciudad: "Córdoba Capital",
-    web: "https://grupoalturas.com.ar",
-    instagram: "@grupoalturas.cba",
-    linkedin: "https://www.linkedin.com/company/grupo-alturas-cba",
-    email: "comercial@grupoalturas.com.ar",
-    telefono: "+54 9 351 555-0142",
-    fuenteUrl: "https://grupoalturas.com.ar/emprendimientos-cordoba",
-    fuenteTitulo: "Emprendimientos en ejecución — Grupo Alturas",
-    oportunidad: "Avance de obra mensual con dron, time-lapse y piezas audiovisuales para inversores.",
-    canalPreferido: "Mail",
-    asunto: "Registro audiovisual y dron de obra para Grupo Alturas en Córdoba",
-    mensaje: "Hola equipo de Grupo Alturas, desde Estudio Enjambre (Córdoba) acompañamos desarrollos con seguimiento de obra periódicos, tomas con dron y piezas listas para inversores y comercialización. ¿Charlamos esta semana?",
-    estado: "Pendiente de revisión",
-    isSeed: true,
-    origen: "Semilla inicial",
-    createdAt: "2026-12-01T10:00:00Z"
-  },
-  {
-    id: "lead-seed-2",
-    empresa: "Parador & Eventos Serranía",
-    vertical: "Cobertura de Eventos",
-    ciudad: "Sierras de Córdoba / Carlos Paz",
-    web: "https://paradorserrania.com.ar",
-    instagram: "@paradorserrania.eventos",
-    linkedin: "",
-    email: "eventos@paradorserrania.com.ar",
-    telefono: "+54 9 3541 440-882",
-    fuenteUrl: "https://paradorserrania.com.ar/fiestas-fin-de-ano-y-verano",
-    fuenteTitulo: "Temporada de Fiestas de Fin de Año y Verano — Parador Serranía",
-    oportunidad: "Cobertura multicámara, aftermovie y dron FPV para fiestas de fin de año, brindis empresariales y ciclos de verano.",
-    canalPreferido: "Mail",
-    asunto: "Cobertura audiovisual para fiestas de fin de año y temporada de verano",
-    mensaje: "¡Hola! En Estudio Enjambre cubrimos fiestas de fin de año, celebraciones corporativas y eventos de verano en Córdoba con aftermovies ágiles, foto y dron FPV para potenciar el boca a boca de la próxima fecha.",
-    estado: "Pendiente de revisión",
-    isSeed: false,
-    origen: "Radar eventos fin de año / verano",
-    createdAt: "2026-12-03T14:20:00Z"
-  },
-  {
-    id: "lead-seed-3",
-    empresa: "Yerba & Brasa Emprendimientos",
-    vertical: "PyMEs y Emprendedores",
-    ciudad: "Nueva Córdoba / Córdoba",
-    web: "https://yerbaybrasa.com.ar",
-    instagram: "@yerbaybrasa.arg",
-    linkedin: "",
-    email: "hola@yerbaybrasa.com.ar",
-    telefono: "+54 9 351 612-9034",
-    fuenteUrl: "https://www.instagram.com/yerbaybrasa.arg/",
-    fuenteTitulo: "Perfil oficial @yerbaybrasa.arg — PyME y Emprendimiento",
-    oportunidad: "Pack de videos cortos para redes, presentación de producto y campaña de cierre de año / verano para PyMEs y emprendedores.",
-    canalPreferido: "WhatsApp",
-    asunto: "Campaña audiovisual para PyMEs y emprendedores — Cierre de año y verano",
-    mensaje: "Hola equipo de Yerba & Brasa, desde Estudio Enjambre trabajamos con PyMEs y emprendedores de Córdoba armando videos cortos, reels de producto y piezas visuales para vender más en temporada alta.",
-    estado: "Pendiente de revisión",
-    isSeed: false,
-    origen: "Radar PyMEs y Emprendedores",
-    createdAt: "2026-12-05T17:10:00Z"
-  }
-];
-
-const memoryStore = new Map();
-let state = {
-  config: { ...DEFAULT_CONFIG },
-  leads: [...SEED_LEADS],
-  activeLeadId: null
-};
-
-function sanitizeModelName(name) {
-  const clean = String(name || "").trim().replace(/^models\//i, "");
-  if (!clean || /gemini-2\.5-/i.test(clean)) return "gemini-4-hydrogen";
-  return clean;
-}
-
-function getStorageKey(workspaceKey) {
-  const ws = String(workspaceKey || DEFAULT_CONFIG.workspaceKey).trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_") || "estudio_enjambre_cordoba";
-  return STORAGE_PREFIX + ws;
-}
-
-function writeStorage(key, valueStr) {
-  memoryStore.set(key, valueStr);
-  try {
-    window.localStorage.setItem(key, valueStr);
-  } catch (_) {}
-  try {
-    window.name = JSON.stringify({ [key]: valueStr });
-  } catch (_) {}
-  try {
-    const encoded = encodeURIComponent(valueStr.slice(0, 24000));
-    if (encoded) window.location.hash = "state=" + encoded;
-  } catch (_) {}
-}
-
-function readStorage(key) {
-  if (memoryStore.has(key)) return memoryStore.get(key);
-  try {
-    const ls = window.localStorage.getItem(key);
-    if (ls) {
-      memoryStore.set(key, ls);
-      return ls;
-    }
-  } catch (_) {}
-  try {
-    if (window.name && window.name.startsWith("{")) {
-      const parsedName = JSON.parse(window.name);
-      if (parsedName && parsedName[key]) {
-        memoryStore.set(key, parsedName[key]);
-        return parsedName[key];
-      }
-    }
-  } catch (_) {}
-  try {
-    const h = window.location.hash || "";
-    const match = h.match(/state=([^&]+)/);
-    if (match && match[1]) {
-      const dec = decodeURIComponent(match[1]);
-      memoryStore.set(key, dec);
-      return dec;
-    }
-  } catch (_) {}
-  return null;
-}
-
-function loadState() {
-  let wsKey = DEFAULT_CONFIG.workspaceKey;
-  try {
-    const rawWs = readStorage(STORAGE_PREFIX + "active_ws");
-    if (rawWs) wsKey = JSON.parse(rawWs).workspaceKey || wsKey;
-  } catch (_) {}
-
-  const raw = readStorage(getStorageKey(wsKey));
-  if (raw) {
-    try {
-      const parsed = JSON.parse(raw);
-      const mergedCfg = {
-        ...DEFAULT_CONFIG,
-        ...(parsed.config || {}),
-        workspaceKey: wsKey
-      };
-      mergedCfg.geminiModel = sanitizeModelName(mergedCfg.geminiModel);
-      mergedCfg.customModel = mergedCfg.customModel ? sanitizeModelName(mergedCfg.customModel) : "";
-      state.config = mergedCfg;
-      state.leads = Array.isArray(parsed.leads) && parsed.leads.length ? parsed.leads : [...SEED_LEADS];
-      return;
-    } catch (_) {}
-  }
-  state.config = { ...DEFAULT_CONFIG, workspaceKey: wsKey };
-  state.leads = [...SEED_LEADS];
-}
-
-function persistState() {
-  const ws = state.config.workspaceKey || DEFAULT_CONFIG.workspaceKey;
-  writeStorage(STORAGE_PREFIX + "active_ws", JSON.stringify({ workspaceKey: ws }));
-  writeStorage(getStorageKey(ws), JSON.stringify({
-    config: state.config,
-    leads: state.leads,
-    savedAt: new Date().toISOString()
-  }));
-}
-
-function toast(msg, type = "info") {
-  const wrap = document.getElementById("toastWrap");
-  const el = document.createElement("div");
-  el.className = "toast " + (type === "ok" ? "ok" : type === "err" ? "err" : "");
-  el.textContent = msg;
-  wrap.appendChild(el);
-  setTimeout(() => {
-    el.style.opacity = "0";
-    el.style.transition = "opacity 0.25s ease";
-    setTimeout(() => el.remove(), 260);
-  }, 4200);
-}
-
-function appendLog(line) {
-  const box = document.getElementById("executionLog");
-  const stamp = new Date().toLocaleTimeString("es-AR", { hour12: false });
-  const current = box.textContent === "Aún no ejecutado en esta sesión." ? "" : box.textContent + "
-";
-  box.textContent = `${current}[${stamp}] ${line}`;
-  box.scrollTop = box.scrollHeight;
-}
-
-function isLiveMode() {
-  return Boolean((state.config.tavilyKey || "").trim() && (state.config.geminiKey || "").trim());
-}
-
-function updateBadgesAndKpis() {
-  const live = isLiveMode();
-  const badge = document.getElementById("modeBadge");
-  badge.textContent = live ? "MODO EN VIVO" : "MODO DEMO";
-  badge.className = "badge " + (live ? "live" : "demo");
-
-  const stBadge = document.getElementById("storageBadge");
-  stBadge.textContent = `WS: ${state.config.workspaceKey || DEFAULT_CONFIG.workspaceKey}`;
-  stBadge.className = "badge";
-
-  const pending = state.leads.filter((l) => l.estado === "Pendiente de revisión").length;
-  const seeds = state.leads.filter((l) => Boolean(l.isSeed)).length;
-  const sent = state.leads.filter((l) => l.estado === "Enviado").length;
-  const total = state.leads.length;
-
-  document.getElementById("kpiPending").textContent = pending;
-  document.getElementById("kpiSeeds").textContent = seeds;
-  document.getElementById("kpiSent").textContent = sent;
-  document.getElementById("kpiTotal").textContent = total;
-  document.getElementById("countBandeja").textContent = pending;
-  document.getElementById("countBase").textContent = total;
-}
-
-function switchTab(tabName) {
-  document.querySelectorAll(".tab-btn").forEach((b) => {
-    b.classList.toggle("active", b.dataset.tab === tabName);
-  });
-  ["bandeja", "descubrir", "base", "config"].forEach((id) => {
-    const sec = document.getElementById("tab-" + id);
-    if (sec) sec.classList.toggle("hidden", id !== tabName);
-  });
-  if (tabName === "config") hydrateConfigForm();
-  if (tabName === "base") renderBaseTable();
-  if (tabName === "bandeja") renderBandeja();
-}
-
-function hydrateConfigForm() {
-  document.getElementById("cfgWorkspaceKey").value = state.config.workspaceKey || DEFAULT_CONFIG.workspaceKey;
-  document.getElementById("cfgTavilyKey").value = state.config.tavilyKey || "";
-  document.getElementById("cfgGeminiKey").value = state.config.geminiKey || "";
-  const modelSel = document.getElementById("cfgGeminiModel");
-  const cleanModel = sanitizeModelName(state.config.geminiModel);
-  const exists = Array.from(modelSel.options).some((o) => o.value === cleanModel);
-  modelSel.value = exists ? cleanModel : "gemini-4-hydrogen";
-  document.getElementById("cfgCustomModel").value = state.config.customModel || "";
-  document.getElementById("cfgStudioProfile").value = state.config.studioProfile || DEFAULT_PROFILE;
-  document.getElementById("cfgMailWebhook").value = state.config.mailWebhook || "";
-  document.getElementById("cfgSenderEmail").value = state.config.senderEmail || "hola@estudioenjambre.com";
-  document.getElementById("cfgCrmWebhook").value = state.config.crmWebhook || "";
-}
-
-function saveConfig() {
-  state.config.workspaceKey = (document.getElementById("cfgWorkspaceKey").value || DEFAULT_CONFIG.workspaceKey).trim();
-  state.config.tavilyKey = document.getElementById("cfgTavilyKey").value.trim();
-  state.config.geminiKey = document.getElementById("cfgGeminiKey").value.trim();
-  state.config.geminiModel = sanitizeModelName(document.getElementById("cfgGeminiModel").value);
-  state.config.customModel = document.getElementById("cfgCustomModel").value.trim()
-    ? sanitizeModelName(document.getElementById("cfgCustomModel").value)
-    : "";
-  state.config.studioProfile = document.getElementById("cfgStudioProfile").value.trim() || DEFAULT_PROFILE;
-  state.config.mailWebhook = document.getElementById("cfgMailWebhook").value.trim();
-  state.config.senderEmail = document.getElementById("cfgSenderEmail").value.trim() || "hola@estudioenjambre.com";
-  state.config.crmWebhook = document.getElementById("cfgCrmWebhook").value.trim();
-
-  persistState();
-  updateBadgesAndKpis();
-  toast(isLiveMode() ? "Configuración guardada · MODO EN VIVO activo" : "Configuración guardada · MODO DEMO", "ok");
-}
-
-function extractContactsAndLinksFromText(text, fallbackUrl = "") {
-  const blob = String(text || "");
-  const emails = blob.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
-  const phones = blob.match(/(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?)?\d{3,4}[\s.-]?\d{3,4}/g) || [];
-  const igMatch = blob.match(/(?:https?:\/\/(?:www\.)?instagram\.com\/[A-Za-z0-9._-]+|@[A-Za-z0-9._-]{2,})/i);
-  const liMatch = blob.match(/https?:\/\/(?:www\.)?linkedin\.com\/(?:company|in)\/[A-Za-z0-9._%-]+/i);
-  const webMatch = blob.match(/https?:\/\/(?!(?:www\.)?(?:instagram\.com|linkedin\.com|facebook\.com))[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?:\/[^\s)"']*)?/i);
-
-  let instagram = igMatch ? igMatch[0] : "";
-  if (instagram && !instagram.startsWith("http") && !instagram.startsWith("@")) {
-    instagram = "@" + instagram;
-  }
-
-  const cleanPhones = phones
-    .map((p) => p.trim())
-    .filter((p) => p.replace(/\D/g, "").length >= 7 && p.replace(/\D/g, "").length <= 15);
-
-  return {
-    web: webMatch ? webMatch[0] : (fallbackUrl && /^https?:\/\//i.test(fallbackUrl) ? fallbackUrl : ""),
-    instagram,
-    linkedin: liMatch ? liMatch[0] : "",
-    email: emails[0] || "",
-    telefono: cleanPhones[0] || "",
-    fuenteUrl: fallbackUrl || (webMatch ? webMatch[0] : "") || (igMatch ? (igMatch[0].startsWith("http") ? igMatch[0] : `https://instagram.com/${igMatch[0].replace(/^@/, "")}`) : "") || "https://estudioenjambre.com"
-  };
-}
-
-async function tavilySearch(query, maxResults = 5) {
-  const key = (state.config.tavilyKey || "").trim();
-  if (!key) return [];
-  const resp = await fetch("https://api.tavily.com/search", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      api_key: key,
-      query,
-      search_depth: "advanced",
-      include_answer: false,
-      max_results: maxResults
-    })
-  });
-  if (!resp.ok) {
-    const txt = await resp.text();
-    throw new Error(`Tavily (${resp.status}): ${txt.slice(0, 180)}`);
-  }
-  const data = await resp.json();
-  return Array.isArray(data.results) ? data.results : [];
-}
-
-function getCandidateModels() {
-  const primary = state.config.customModel || state.config.geminiModel || "gemini-4-hydrogen";
-  const ordered = [primary, ...FALLBACK_MODELS.map(sanitizeModelName)];
-  return Array.from(new Set(ordered.filter(Boolean)));
-}
-
-async function callGeminiWithRetry(prompt, expectJson = false) {
-  const apiKey = (state.config.geminiKey || "").trim();
-  if (!apiKey) throw new Error("Falta la clave de Gemini API.");
-  const models = getCandidateModels();
-  let lastErr = null;
-
-  for (const model of models) {
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const body = {
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.45,
-            ...(expectJson ? { responseMimeType: "application/json" } : {})
-          }
-        };
-        const resp = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body)
-        });
-        if (!resp.ok) {
-          const errText = await resp.text();
-          const err = new Error(`Error Gemini (${resp.status}) en ${model}: ${errText.slice(0, 200)}`);
-          err.status = resp.status;
-          throw err;
-        }
-        const json = await resp.json();
-        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        if (!text) throw new Error(`Respuesta vacía de ${model}`);
-        return text;
-      } catch (err) {
-        lastErr = err;
-        if (err.status === 503 || err.status === 429 || err.status === 404) {
-          await new Promise((r) => setTimeout(r, 500 * attempt));
-          continue;
-        }
-        throw err;
-      }
-    }
-  }
-  throw lastErr || new Error("No se pudo obtener respuesta de Gemini.");
-}
-
-function parseJsonLoose(rawText) {
-  const cleaned = String(rawText || "")
-    .replace(/^```json\s*/i, "")
-    .replace(/^```\s*/i, "")
-    .replace(/```$/i, "")
-    .trim();
-  return JSON.parse(cleaned);
-}
-
-function buildDemoLead(rawInput, verticalOverride = "", focusOverride = "") {
-  const clean = String(rawInput || "").trim();
-  const isUrl = /^https?:\/\//i.test(clean);
-  const isIg = /^@/.test(clean) || /instagram\.com/i.test(clean);
-  const baseName = clean
-    ? clean.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/.*$/, "").replace(/^@/, "")
-    : "Empresa Córdoba";
-  const empresa = baseName
-    .split(/[._-]+/)
-    .filter(Boolean)
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ");
-
-  const lower = (clean + " " + verticalOverride + " " + focusOverride).toLowerCase();
-  let vertical = verticalOverride || "Producción de Video";
-  if (!verticalOverride) {
-    if (/pyme|emprend|tienda|marca|local|feria|artesanal/i.test(lower)) vertical = "PyMEs y Emprendedores";
-    else if (/evento|fiesta|fin de año|verano|parador|salon|salón|brindis|congreso/i.test(lower)) vertical = "Cobertura de Eventos";
-    else if (/obra|construc|desarroll|edificio|loteo/i.test(lower)) vertical = "Seguimiento de Obras";
-    else if (/dron|fpv|aereo|aéreo/i.test(lower)) vertical = "Dron FPV";
-  }
-
-  const slug = empresa.toLowerCase().replace(/[^a-z0-9]/g, "") || "prospectocba";
-  const web = isUrl ? clean : `https://${slug}.com.ar`;
-  const instagram = isIg ? (clean.startsWith("@") ? clean : `@${empresa.toLowerCase().replace(/\s+/g, "")}`) : `@${slug}.cba`;
-  const fuenteUrl = isUrl ? clean : (isIg && /instagram\.com/i.test(clean) ? clean : `${web}/contacto`);
-
-  const eventoExtra = vertical === "Cobertura de Eventos"
-    ? "Enfoque especial en fiestas de fin de año, brindis empresariales y eventos de verano en Córdoba."
-    : vertical === "PyMEs y Emprendedores"
-      ? "Enfoque directo en PyMEs y emprendedores que buscan videos cortos, presentación de marca y piezas comerciales."
-      : "Producción audiovisual B2B con calidad de estudio en Córdoba.";
-
-  return {
-    id: "lead-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-    empresa,
-    vertical,
-    ciudad: "Córdoba, Argentina",
-    web,
-    instagram,
-    linkedin: `https://www.linkedin.com/company/${slug}`,
-    email: `contacto@${slug}.com.ar`,
-    telefono: "+54 9 351 400-0000",
-    fuenteUrl,
-    fuenteTitulo: `Registro detectado para ${empresa}`,
-    oportunidad: `${eventoExtra} ${focusOverride ? "Contexto: " + focusOverride : ""}`.trim(),
-    canalPreferido: "Mail",
-    asunto: `Propuesta audiovisual de Estudio Enjambre para ${empresa}`,
-    mensaje: `Hola equipo de ${empresa}, desde Estudio Enjambre (Córdoba) armamos piezas audiovisuales pensadas para ${vertical.toLowerCase()}. ${eventoExtra} ¿Te gustaría que te mande una propuesta breve?`,
-    estado: "Pendiente de revisión",
-    isSeed: false,
-    origen: isLiveMode() ? "Investigación asistida" : "Modo Demo (con fuente asentada)",
-    createdAt: new Date().toISOString()
-  };
-}
-
-async function handleQuickInvestigate() {
-  const input = document.getElementById("quickLeadInput");
-  const query = input.value.trim();
-  if (!query) {
-    toast("Ingresá un nombre de empresa, web, @instagram o link de LinkedIn.", "err");
-    return;
-  }
-
-  const btn = document.getElementById("btnQuickInvestigate");
-  btn.disabled = true;
-  btn.textContent = "Investigando...";
-
-  try {
-    let lead = null;
-    if (isLiveMode()) {
-      const results = await tavilySearch(`${query} Córdoba Argentina contacto instagram linkedin web email telefono`, 5);
-      const sourceText = results.map((r) => `Título: ${r.title}
-URL: ${r.url}
-Snippet: ${r.content}`).join("
----
-");
-      const firstUrl = results[0]?.url || (/^https?:\/\//i.test(query) ? query : "https://estudioenjambre.com");
-      const extracted = extractContactsAndLinksFromText(sourceText + " " + query, firstUrl);
-
-      const prompt = `${state.config.studioProfile}
-Analizá el prospecto "${query}" a partir de estos resultados de búsqueda y devolvé un JSON con las claves:
-empresa, vertical (una de: "Producción de Video", "Cobertura de Eventos", "Seguimiento de Obras", "Dron FPV", "PyMEs y Emprendedores", "Fotografía", "Diseño Web/Gráfico/Motion"), ciudad, web, instagram, linkedin, email, telefono, oportunidad, canalPreferido ("Mail" o "WhatsApp"), asunto, mensaje.
-Si un dato no aparece explícito, dejalo vacío o usá la información encontrada. Si el rubro es de eventos, priorizá fiestas de fin de año, cierres de ciclo y eventos de verano.
-Resultados:
-${sourceText.slice(0, 4500)}`;
-
-      const aiRaw = await callGeminiWithRetry(prompt, true);
-      const parsed = parseJsonLoose(aiRaw);
-      lead = {
-        id: "lead-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-        empresa: parsed.empresa || query,
-        vertical: parsed.vertical || "Producción de Video",
-        ciudad: parsed.ciudad || "Córdoba, Argentina",
-        web: parsed.web || extracted.web,
-        instagram: parsed.instagram || extracted.instagram,
-        linkedin: parsed.linkedin || extracted.linkedin,
-        email: parsed.email || extracted.email,
-        telefono: parsed.telefono || extracted.telefono,
-        fuenteUrl: results[0]?.url || extracted.fuenteUrl,
-        fuenteTitulo: results[0]?.title || `Fuente consultada para ${parsed.empresa || query}`,
-        oportunidad: parsed.oportunidad || "Oportunidad audiovisual detectada en búsqueda.",
-        canalPreferido: parsed.canalPreferido === "WhatsApp" ? "WhatsApp" : "Mail",
-        asunto: parsed.asunto || `Propuesta de Estudio Enjambre para ${parsed.empresa || query}`,
-        mensaje: parsed.mensaje || `Hola equipo de ${parsed.empresa || query}, desde Estudio Enjambre en Córdoba nos gustaría compartirles ideas audiovisuales a medida.`,
-        estado: "Pendiente de revisión",
-        isSeed: false,
-        origen: "Tavily + Gemini",
-        createdAt: new Date().toISOString()
-      };
-    } else {
-      lead = buildDemoLead(query);
-    }
-
-    state.leads.unshift(lead);
-    persistState();
-    updateBadgesAndKpis();
-    renderBandeja();
-    renderBaseTable();
-    input.value = "";
-    toast(`Prospecto "${lead.empresa}" agregado a {Bandeja}.`, "ok");
-    openDrawer(lead.id);
-  } catch (err) {
-    toast(err.message || "Error al investigar el prospecto.", "err");
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Investigar y Redactar";
-  }
-}
-
-function getSeedsSummary() {
-  const seeds = state.leads.filter((l) => l.isSeed);
-  if (!seeds.length) return "Sin semillas manuales activas.";
-  return seeds.map((s) => `- ${s.empresa} (${s.vertical}, ${s.ciudad || "Córdoba"}): ${s.oportunidad}`).join("
-");
-}
-
-async function runRadar() {
-  const vertical = document.getElementById("radarVertical").value;
-  const focus = document.getElementById("radarFocus").value.trim();
-  const count = parseInt(document.getElementById("radarCount").value, 10) || 3;
-  const useSeeds = document.getElementById("radarUseSeeds").checked;
-
-  const btn = document.getElementById("btnRunRadar");
-  btn.disabled = true;
-  btn.textContent = "Ejecutando radar...";
-  appendLog(`Iniciando radar · Vertical: ${vertical} · Foco: ${focus || "General"} · Cantidad: ${count}`);
-
-  try {
-    let created = [];
-    if (isLiveMode()) {
-      const seasonalHint = vertical === "Cobertura de Eventos"
-        ? "fiestas de fin de año brindis corporativos eventos de verano"
-        : vertical === "PyMEs y Emprendedores"
-          ? "pymes emprendedores marcas locales"
-          : "";
-      const q = `${vertical} ${focus} ${seasonalHint} Córdoba Argentina contacto instagram linkedin email`;
-      appendLog(`Consultando Tavily: "${q}"`);
-      const results = await tavilySearch(q, Math.max(count + 2, 5));
-      appendLog(`Tavily devolvió ${results.length} fuentes.`);
-
-      const ctx = results.map((r, i) => `[${i + 1}] ${r.title} | ${r.url} | ${r.content}`).join("
-");
-      const prompt = `${state.config.studioProfile}
-Generá un array JSON de exactamente ${count} prospectos reales o verosímiles basados en las fuentes y en la vertical "${vertical}".
-${vertical === "Cobertura de Eventos" ? "Incluí fuertemente oportunidades de fiestas de fin de año, cierres anuales, brindis y eventos de verano." : ""}
-${vertical === "PyMEs y Emprendedores" ? "Focalizá en PyMEs y emprendedores reales de Córdoba o con presencia digital." : ""}
-${useSeeds ? "Semillas de referencia en memoria:
-" + getSeedsSummary() : ""}
-Cada objeto del JSON debe tener:
-empresa, ciudad, web, instagram, linkedin, email, telefono, fuenteUrl (obligatorio, URL de la fuente usada), fuenteTitulo, oportunidad, canalPreferido ("Mail" o "WhatsApp"), asunto, mensaje.
-Fuentes:
-${ctx.slice(0, 5000)}`;
-
-      const raw = await callGeminiWithRetry(prompt, true);
-      const arr = parseJsonLoose(raw);
-      const list = Array.isArray(arr) ? arr : (Array.isArray(arr.prospectos) ? arr.prospectos : []);
-
-      created = list.slice(0, count).map((item, idx) => {
-        const src = results[idx] || results[0] || {};
-        const ext = extractContactsAndLinksFromText(`${item.web || ""} ${item.instagram || ""} ${item.linkedin || ""} ${item.email || ""} ${item.telefono || ""} ${src.content || ""}`, item.fuenteUrl || src.url || "https://estudioenjambre.com");
-        return {
-          id: "lead-" + Date.now() + "-" + idx + "-" + Math.random().toString(36).slice(2, 5),
-          empresa: item.empresa || `Prospecto ${vertical} #${idx + 1}`,
-          vertical,
-          ciudad: item.ciudad || "Córdoba, Argentina",
-          web: item.web || ext.web,
-          instagram: item.instagram || ext.instagram,
-          linkedin: item.linkedin || ext.linkedin,
-          email: item.email || ext.email,
-          telefono: item.telefono || ext.telefono,
-          fuenteUrl: item.fuenteUrl || src.url || ext.fuenteUrl,
-          fuenteTitulo: item.fuenteTitulo || src.title || `Fuente Radar (${vertical})`,
-          oportunidad: item.oportunidad || `Potencial en ${vertical}.`,
-          canalPreferido: item.canalPreferido === "WhatsApp" ? "WhatsApp" : "Mail",
-          asunto: item.asunto || `Estudio Enjambre × ${item.empresa || "tu empresa"}`,
-          mensaje: item.mensaje || `Hola equipo de ${item.empresa || "su empresa"}, desde Estudio Enjambre en Córdoba preparamos piezas audiovisuales para ${vertical}.`,
-          estado: "Pendiente de revisión",
-          isSeed: false,
-          origen: "Radar Tavily + Gemini",
-          createdAt: new Date().toISOString()
-        };
-      });
-    } else {
-      for (let i = 0; i < count; i++) {
-        const label = vertical === "Cobertura de Eventos"
-          ? `Evento Fin de Año y Verano ${i + 1} CBA`
-          : vertical === "PyMEs y Emprendedores"
-            ? `PyME Emprendedora ${i + 1} CBA`
-            : `${vertical} Lead ${i + 1} CBA`;
-        created.push(buildDemoLead(label, vertical, focus));
-      }
-      appendLog(`Generados ${created.length} prospectos en Modo Demo.`);
-    }
-
-    state.leads = [...created, ...state.leads];
-    persistState();
-    updateBadgesAndKpis();
-    renderBandeja();
-    renderBaseTable();
-    appendLog(`Radar finalizado: ${created.length} prospectos sumados a {Bandeja}.`);
-    toast(`Radar completado: ${created.length} prospectos nuevos.`, "ok");
-    switchTab("bandeja");
-  } catch (err) {
-    appendLog(`ERROR: ${err.message}`);
-    toast(err.message || "Error al ejecutar el radar.", "err");
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Ejecutar Radar Ahora";
-  }
-}
-
-async function findRelatedCompanies(leadId) {
-  const baseLead = state.leads.find((l) => l.id === leadId);
-  if (!baseLead) return;
-
-  toast(`Buscando empresas relacionadas a ${baseLead.empresa}...`, "info");
-  try {
-    let related = [];
-    if (isLiveMode()) {
-      const q = `empresas similares a ${baseLead.empresa} ${baseLead.vertical} ${baseLead.ciudad || "Córdoba"} contacto web instagram linkedin`;
-      const results = await tavilySearch(q, 5);
-      const ctx = results.map((r) => `${r.title} | ${r.url} | ${r.content}`).join("
-");
-      const prompt = `${state.config.studioProfile}
-A partir de la empresa referencia "${baseLead.empresa}" (${baseLead.vertical}, oportunidad: "${baseLead.oportunidad}"), devolvé un JSON con un array "relacionadas" de 3 empresas similares del mismo rubro o ecosistema.
-Cada ítem debe incluir: empresa, ciudad, web, instagram, linkedin, email, telefono, fuenteUrl, fuenteTitulo, oportunidad, canalPreferido ("Mail" o "WhatsApp"), asunto, mensaje.
-Fuentes:
-${ctx.slice(0, 4000)}`;
-      const raw = await callGeminiWithRetry(prompt, true);
-      const parsed = parseJsonLoose(raw);
-      const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.relacionadas) ? parsed.relacionadas : []);
-      related = arr.slice(0, 3).map((item, i) => {
-        const src = results[i] || results[0] || {};
-        return {
-          id: "lead-" + Date.now() + "-rel-" + i,
-          empresa: item.empresa || `Empresa Relacionada ${i + 1}`,
-          vertical: baseLead.vertical,
-          ciudad: item.ciudad || baseLead.ciudad || "Córdoba, Argentina",
-          web: item.web || "",
-          instagram: item.instagram || "",
-          linkedin: item.linkedin || "",
-          email: item.email || "",
-          telefono: item.telefono || "",
-          fuenteUrl: item.fuenteUrl || src.url || baseLead.fuenteUrl || "https://estudioenjambre.com",
-          fuenteTitulo: item.fuenteTitulo || src.title || `Relacionada a ${baseLead.empresa}`,
-          oportunidad: item.oportunidad || `Perfil afín a ${baseLead.empresa}.`,
-          canalPreferido: item.canalPreferido === "WhatsApp" ? "WhatsApp" : "Mail",
-          asunto: item.asunto || `Estudio Enjambre · Propuesta similar a ${baseLead.empresa}`,
-          mensaje: item.mensaje || `Hola equipo de ${item.empresa || "su empresa"}, vimos su perfil similar al de ${baseLead.empresa} en ${baseLead.vertical}. Desde Estudio Enjambre les compartimos nuestra propuesta.`,
-          estado: "Pendiente de revisión",
-          isSeed: false,
-          origen: `Relacionada a ${baseLead.empresa}`,
-          createdAt: new Date().toISOString()
-        };
-      });
-    } else {
-      for (let i = 1; i <= 3; i++) {
-        const item = buildDemoLead(`${baseLead.empresa} Afín ${i}`, baseLead.vertical, `Perfil similar a ${baseLead.empresa}`);
-        item.origen = `Relacionada a ${baseLead.empresa}`;
-        item.fuenteUrl = baseLead.fuenteUrl || item.fuenteUrl;
-        related.push(item);
-      }
-    }
-
-    state.leads = [...related, ...state.leads];
-    persistState();
-    updateBadgesAndKpis();
-    renderBandeja();
-    renderBaseTable();
-    closeDrawer();
-    toast(`${related.length} empresas relacionadas agregadas a {Bandeja}.`, "ok");
-  } catch (err) {
-    toast(err.message || "No se pudieron buscar empresas relacionadas.", "err");
-  }
-}
-
-function saveManualLead() {
-  const empresa = document.getElementById("manualName").value.trim();
-  if (!empresa) {
-    toast("Ingresá el nombre de la empresa o emprendimiento.", "err");
-    return;
-  }
-  const vertical = document.getElementById("manualVertical").value;
-  const rawUrl = document.getElementById("manualUrl").value.trim();
-  const contact = document.getElementById("manualContact").value.trim();
-  const notes = document.getElementById("manualNotes").value.trim();
-  const isSeed = document.getElementById("manualIsSeed").checked;
-
-  const extracted = extractContactsAndLinksFromText(`${rawUrl} ${contact} ${notes}`, rawUrl);
-
-  const lead = {
-    id: "lead-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-    empresa,
-    vertical,
-    ciudad: "Córdoba, Argentina",
-    web: extracted.web,
-    instagram: extracted.instagram,
-    linkedin: extracted.linkedin,
-    email: extracted.email,
-    telefono: extracted.telefono || (/\d{6,}/.test(contact) ? contact : ""),
-    fuenteUrl: rawUrl && /^https?:\/\//i.test(rawUrl) ? rawUrl : extracted.fuenteUrl,
-    fuenteTitulo: rawUrl ? `Cargado manualmente (${rawUrl})` : `Carga manual: ${empresa}`,
-    oportunidad: notes || `Prospecto cargado manualmente en ${vertical}.`,
-    canalPreferido: extracted.email ? "Mail" : "WhatsApp",
-    asunto: `Estudio Enjambre — Propuesta audiovisual para ${empresa}`,
-    mensaje: `Hola equipo de ${empresa}, desde Estudio Enjambre en Córdoba preparamos piezas audiovisuales adaptadas a ${vertical}. ${notes ? notes + " " : ""}¿Conversamos?`,
-    estado: "Pendiente de revisión",
-    isSeed,
-    origen: isSeed ? "Carga manual (Semilla)" : "Carga manual",
-    createdAt: new Date().toISOString()
-  };
-
-  state.leads.unshift(lead);
-  persistState();
-  updateBadgesAndKpis();
-  renderBandeja();
-  renderBaseTable();
-
-  document.getElementById("manualName").value = "";
-  document.getElementById("manualUrl").value = "";
-  document.getElementById("manualContact").value = "";
-  document.getElementById("manualNotes").value = "";
-  toast(`"${empresa}" guardado${isSeed ? " como semilla en memoria" : ""}.`, "ok");
-  switchTab("bandeja");
-}
-
-function statusPillClass(status) {
-  if (status === "Enviado") return "sent";
-  if (status === "Descartado") return "discarded";
-  if (status === "Pendiente de revisión") return "pending";
-  return "";
-}
-
-function renderBandeja() {
-  const text = (document.getElementById("filterBandejaText")?.value || "").toLowerCase().trim();
-  const vertical = document.getElementById("filterBandejaVertical")?.value || "";
-  const status = document.getElementById("filterBandejaStatus")?.value || "Pendiente de revisión";
-
-  const filtered = state.leads.filter((l) => {
-    if (status && status !== "Todos" && l.estado !== status) return false;
-    if (vertical && l.vertical !== vertical) return false;
-    if (text) {
-      const hay = `${l.empresa} ${l.vertical} ${l.ciudad} ${l.fuenteUrl} ${l.oportunidad} ${l.email} ${l.instagram}`.toLowerCase();
-      if (!hay.includes(text)) return false;
-    }
-    return true;
-  });
-
-  const listEl = document.getElementById("bandejaList");
-  if (!filtered.length) {
-    listEl.innerHTML = `<div class="panel"><p class="panel-desc" style="margin:0;">No hay prospectos que coincidan con el filtro actual.</p></div>`;
-    return;
-  }
-
-  listEl.innerHTML = filtered.map((l) => {
-    const safeFuente = l.fuenteUrl && /^https?:\/\//i.test(l.fuenteUrl) ? l.fuenteUrl : "https://estudioenjambre.com";
-    return `
-      <article class="lead-card" onclick="openDrawer('${l.id}')">
-        <div class="lead-top">
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-            <span class="lead-name">${escapeHtml(l.empresa)}</span>
-            <span class="pill">${escapeHtml(l.vertical)}</span>
-            ${l.isSeed ? `<span class="pill seed">★ Semilla</span>` : ""}
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-display font-bold text-sm sm:text-base tracking-wide text-white uppercase">ESTUDIO ENJAMBRE</span>
+            <span class="font-mono text-xs text-amber-400">// RADAR B2B</span>
+            <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-sky-500/10 text-sky-300 border border-sky-500/30">MODO DEMO</span>
+            <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30">STORAGE LOCAL ACTIVO</span>
           </div>
-          <span class="pill ${statusPillClass(l.estado)}">${escapeHtml(l.estado)}</span>
+          <p class="text-[11px] text-zinc-400 mt-0.5">
+            Córdoba &amp; Argentina · <span class="font-mono text-zinc-300">_Verticales Audiovisuales</span> · Outbound Asistido (estudioenjambre.com)
+          </p>
         </div>
-        <div class="meta-line">
-          <span>Canal: <strong>${escapeHtml(l.canalPreferido || "Mail")}</strong></span>
-          ${l.email ? `<span>Mail: ${escapeHtml(l.email)}</span>` : ""}
-          ${l.telefono ? `<span>Tel: ${escapeHtml(l.telefono)}</span>` : ""}
-          ${l.instagram ? `<span>IG: ${escapeHtml(l.instagram)}</span>` : ""}
-          ${l.web ? `<span>Web: ${escapeHtml(l.web)}</span>` : ""}
+      </div>
+
+      <!-- Top Navigation Pills -->
+      <nav class="flex items-center gap-1.5 bg-[#090A0D] p-1 rounded-lg border border-[#1E222D] overflow-x-auto" aria-label="Navegación principal">
+        <button data-tab="bandeja" class="nav-pill px-3 py-1.5 rounded-md font-mono text-xs transition flex items-center gap-2 cursor-pointer whitespace-nowrap">
+          <span>{Bandeja}</span>
+          <span id="navBadgeBandeja" class="px-1.5 py-0.2 rounded text-[11px] bg-zinc-800 text-zinc-300 tabular-nums">3</span>
+        </button>
+        <button data-tab="descubrir" class="nav-pill px-3 py-1.5 rounded-md font-mono text-xs transition flex items-center gap-2 cursor-pointer whitespace-nowrap">
+          <span>_Descubrir Leads</span>
+        </button>
+        <button data-tab="base_datos" class="nav-pill px-3 py-1.5 rounded-md font-mono text-xs transition flex items-center gap-2 cursor-pointer whitespace-nowrap">
+          <span>{Base_Datos}</span>
+          <span id="navBadgeBase" class="px-1.5 py-0.2 rounded text-[11px] bg-zinc-800 text-zinc-300 tabular-nums">3</span>
+        </button>
+        <button data-tab="configuracion" class="nav-pill px-3 py-1.5 rounded-md font-mono text-xs transition flex items-center gap-2 cursor-pointer whitespace-nowrap">
+          <span>_Configuración</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- QUICK 1-FIELD INTAKE BAR -->
+    <form id="quickIntakeForm" class="bg-[#0E1015] border border-[#1E222D] rounded-xl p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+      <div class="flex-1 flex items-center gap-2.5 px-2">
+        <span class="font-mono text-xs text-amber-400 select-none">&gt;</span>
+        <input
+          id="quickIntakeInput"
+          type="text"
+          placeholder="Agregar prospecto con 1 solo dato: nombre de empresa, web, @instagram o link de LinkedIn..."
+          class="w-full bg-transparent text-xs sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none py-1"
+        />
+      </div>
+      <button
+        type="submit"
+        class="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs sm:text-sm px-4 py-2 rounded-lg transition shrink-0 cursor-pointer"
+      >
+        Investigar y Redactar
+      </button>
+    </form>
+
+    <!-- 4 METRIC CARDS -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-[#0E1015] border border-[#1E222D] rounded-xl p-4">
+        <div class="text-[10px] font-mono uppercase tracking-wider text-zinc-400">PENDIENTES DE REVISIÓN</div>
+        <div id="metricPendientes" class="mt-1.5 font-mono text-2xl font-bold text-amber-400 tabular-nums">3</div>
+        <div class="text-xs text-zinc-500 mt-1">Listos para validar y enviar</div>
+      </div>
+      <div class="bg-[#0E1015] border border-[#1E222D] rounded-xl p-4">
+        <div class="text-[10px] font-mono uppercase tracking-wider text-zinc-400">SEMILLAS EN MEMORIA</div>
+        <div id="metricSemillas" class="mt-1.5 font-mono text-2xl font-bold text-sky-400 tabular-nums">1</div>
+        <div class="text-xs text-zinc-500 mt-1">Guían búsquedas automáticas</div>
+      </div>
+      <div class="bg-[#0E1015] border border-[#1E222D] rounded-xl p-4">
+        <div class="text-[10px] font-mono uppercase tracking-wider text-zinc-400">MENSAJES ENVIADOS</div>
+        <div id="metricEnviados" class="mt-1.5 font-mono text-2xl font-bold text-emerald-400 tabular-nums">0</div>
+        <div class="text-xs text-zinc-500 mt-1">Outreach confirmado</div>
+      </div>
+      <div class="bg-[#0E1015] border border-[#1E222D] rounded-xl p-4">
+        <div class="text-[10px] font-mono uppercase tracking-wider text-zinc-400">TOTAL EN BASE</div>
+        <div id="metricTotalBase" class="mt-1.5 font-mono text-2xl font-bold text-white tabular-nums">3</div>
+        <div class="text-xs text-zinc-500 mt-1">Prospectos registrados</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: _Descubrir Leads -->
+    <section id="panel-descubrir" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+      <!-- Left Main Card (8 cols) -->
+      <div class="lg:col-span-8 bg-[#0E1015] border border-[#1E222D] rounded-xl p-5 space-y-5">
+        <div>
+          <h1 class="font-display font-bold text-lg text-white">_Descubrir Leads Automático</h1>
+          <p class="text-xs text-zinc-400 mt-1">
+            Busca clientes y aliados para Estudio Enjambre en Córdoba y Argentina, evita duplicados y arma borradores en español rioplatense.
+          </p>
         </div>
-        <div style="font-size:13px; color:#e5e7eb;">${escapeHtml(l.oportunidad || "")}</div>
-        <div class="source-box">
-          <strong>Fuente de origen:</strong> ${escapeHtml(l.fuenteTitulo || "Registro de referencia")} ·
-          <a href="${escapeAttr(safeFuente)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${escapeHtml(safeFuente)}</a>
+
+        <!-- Verticales Objetivo -->
+        <div class="space-y-2">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-zinc-400">VERTICALES OBJETIVO DE ESTUDIO ENJAMBRE</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="flex items-center gap-2.5 bg-[#13161E] border border-[#222736] hover:border-zinc-600 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-zinc-100 cursor-pointer transition">
+              <input type="checkbox" value="Seguimiento de Obras" class="vertical-checkbox rounded border-zinc-600 bg-[#090A0D] text-amber-500 focus:ring-0" />
+              <span>Constructoras &amp; Real Estate</span>
+            </label>
+            <label class="flex items-center gap-2.5 bg-[#13161E] border border-[#222736] hover:border-zinc-600 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-zinc-100 cursor-pointer transition">
+              <input type="checkbox" value="Producción de Video" class="vertical-checkbox rounded border-zinc-600 bg-[#090A0D] text-amber-500 focus:ring-0" />
+              <span>Agencias B2B / Partner Audiovisual</span>
+            </label>
+            <label class="flex items-center gap-2.5 bg-[#13161E] border border-[#222736] hover:border-zinc-600 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-zinc-100 cursor-pointer transition">
+              <input id="chkCoberturaEventos" type="checkbox" value="Cobertura de Eventos" checked class="vertical-checkbox rounded border-zinc-600 bg-[#090A0D] text-amber-500 focus:ring-0" />
+              <span>Cobertura de Eventos (Ferias, Verano y Fin de Año)</span>
+            </label>
+            <label class="flex items-center gap-2.5 bg-[#13161E] border border-[#222736] hover:border-zinc-600 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-zinc-100 cursor-pointer transition">
+              <input type="checkbox" value="PyMEs y Emprendedores" class="vertical-checkbox rounded border-zinc-600 bg-[#090A0D] text-amber-500 focus:ring-0" />
+              <span>Industria, Gastronomía &amp; Marcas</span>
+            </label>
+          </div>
         </div>
-      </article>
-    `;
-  }).join("");
-}
 
-function updateLeadStatusManual(leadId, newStatus) {
-  const lead = state.leads.find((l) => l.id === leadId);
-  if (!lead) return;
-  lead.estado = newStatus;
-  persistState();
-  updateBadgesAndKpis();
-  renderBandeja();
-  renderBaseTable();
-  toast(`Estado de "${lead.empresa}" actualizado a "${newStatus}".`, "ok");
-}
+        <!-- Casillero para buscar clientes que necesiten Cobertura de Eventos -->
+        <div class="bg-[#13161E] border border-amber-500/30 rounded-lg p-3.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="eventCoverageQuery" class="text-[11px] font-mono uppercase tracking-wider text-amber-300">
+              BUSCAR CLIENTES PARA COBERTURA DE EVENTOS (EVENTOS DE VERANO, FIN DE AÑO, CORPORATIVOS, FERIAS)
+            </label>
+            <span class="text-[11px] text-zinc-400">Opcional: afiná tipo de evento o fecha</span>
+          </div>
+          <input
+            id="eventCoverageQuery"
+            type="text"
+            placeholder="Ej. fiestas de fin de año, eventos de verano, brindis empresariales, festivales o lanzamientos..."
+            class="w-full bg-[#090A0D] border border-[#222736] focus:border-amber-500/70 focus:outline-none rounded-lg px-3.5 py-2 text-xs sm:text-sm text-zinc-100 placeholder-zinc-500"
+          />
+        </div>
 
-function renderBaseTable() {
-  const text = (document.getElementById("filterBaseText")?.value || "").toLowerCase().trim();
-  const status = document.getElementById("filterBaseStatus")?.value || "";
-  const statuses = ["Pendiente de revisión", "En seguimiento", "Enviado", "Respondido", "Cerrado", "Descartado"];
+        <!-- Zona Geográfica / Canales / Cantidad por Tanda -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="radarZone" class="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1.5">ZONA GEOGRÁFICA</label>
+            <input
+              id="radarZone"
+              type="text"
+              value="Córdoba, Argentina"
+              class="w-full bg-[#13161E] border border-[#222736] focus:border-amber-500/70 focus:outline-none rounded-lg px-3 py-2 text-xs sm:text-sm text-zinc-100"
+            />
+          </div>
+          <div>
+            <label for="radarChannels" class="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1.5">CANALES / FUENTES</label>
+            <select
+              id="radarChannels"
+              class="w-full bg-[#13161E] border border-[#222736] focus:border-amber-500/70 focus:outline-none rounded-lg px-3 py-2 text-xs sm:text-sm text-zinc-100"
+            >
+              <option value="Webs, Instagram y LinkedIn" selected>Webs, Instagram y LinkedIn</option>
+              <option value="Instagram y Eventos">Instagram y Eventos</option>
+              <option value="LinkedIn y Empresas">LinkedIn y Empresas</option>
+              <option value="Webs y Directorios">Webs y Directorios</option>
+            </select>
+          </div>
+          <div>
+            <label for="radarBatchCount" class="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1.5">CANTIDAD POR TANDA</label>
+            <select
+              id="radarBatchCount"
+              class="w-full bg-[#13161E] border border-[#222736] focus:border-amber-500/70 focus:outline-none rounded-lg px-3 py-2 text-xs sm:text-sm text-zinc-100"
+            >
+              <option value="3">3 prospectos</option>
+              <option value="5" selected>5 prospectos</option>
+              <option value="8">8 prospectos</option>
+            </select>
+          </div>
+        </div>
 
-  const rows = state.leads.filter((l) => {
-    if (status && l.estado !== status) return false;
-    if (text) {
-      const hay = `${l.empresa} ${l.vertical} ${l.email} ${l.telefono} ${l.instagram} ${l.linkedin} ${l.web} ${l.fuenteUrl}`.toLowerCase();
-      if (!hay.includes(text)) return false;
-    }
-    return true;
-  });
+        <!-- Action Row -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <p class="text-xs text-zinc-400">
+            Entran como <span class="text-amber-400 font-medium">Pendiente de revisión</span>. Nunca se envían solos.
+          </p>
+          <button
+            id="btnEjecutarRadar"
+            type="button"
+            class="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-lg transition cursor-pointer shrink-0"
+          >
+            Ejecutar Radar Ahora
+          </button>
+        </div>
 
-  const tbody = document.getElementById("baseTableBody");
-  if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Sin registros en la base con este filtro.</td></tr>`;
-    return;
-  }
+        <!-- Radar Results Container -->
+        <div id="radarResultsArea" class="hidden space-y-2.5 pt-3 border-t border-[#1E222D]">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-amber-400">CANDIDATOS DETECTADOS EN ESTA TANDA</span>
+            <span id="radarResultsCountLabel" class="text-xs font-mono text-zinc-400"></span>
+          </div>
+          <div id="radarResultsList" class="space-y-2"></div>
+        </div>
 
-  tbody.innerHTML = rows.map((l) => {
-    const safeFuente = l.fuenteUrl && /^https?:\/\//i.test(l.fuenteUrl) ? l.fuenteUrl : "https://estudioenjambre.com";
-    const opts = statuses.map((s) => `<option value="${escapeAttr(s)}" ${l.estado === s ? "selected" : ""}>${escapeHtml(s)}</option>`).join("");
-    return `
-      <tr>
-        <td>
-          <strong>${escapeHtml(l.empresa)}</strong><br/>
-          <span style="font-size:12px; color:var(--muted);">${escapeHtml(l.vertical)} · ${escapeHtml(l.ciudad || "Córdoba")}</span>
-          ${l.isSeed ? `<br/><span class="pill seed" style="margin-top:4px;">★ Semilla</span>` : ""}
-        </td>
-        <td style="font-size:12px;">
-          ${l.web ? `<div>Web: ${escapeHtml(l.web)}</div>` : ""}
-          ${l.instagram ? `<div>IG: ${escapeHtml(l.instagram)}</div>` : ""}
-          ${l.linkedin ? `<div>LI: ${escapeHtml(l.linkedin)}</div>` : ""}
-          ${l.email ? `<div>Mail: ${escapeHtml(l.email)}</div>` : ""}
-          ${l.telefono ? `<div>Tel: ${escapeHtml(l.telefono)}</div>` : ""}
-          ${!l.web && !l.instagram && !l.linkedin && !l.email && !l.telefono ? `<span style="color:var(--muted);">Sin contacto directo</span>` : ""}
-        </td>
-        <td style="font-size:12px;">
-          <a href="${escapeAttr(safeFuente)}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;">${escapeHtml(safeFuente)}</a>
-        </td>
-        <td>
-          <select onchange="updateLeadStatusManual('${l.id}', this.value)" style="min-width:165px;">
-            ${opts}
-          </select>
-        </td>
-        <td>
-          <button class="btn btn-sm" onclick="openDrawer('${l.id}')">Abrir ficha</button>
-        </td>
-      </tr>
-    `;
-  }).join("");
-}
-
-function openDrawer(leadId) {
-  const lead = state.leads.find((l) => l.id === leadId);
-  if (!lead) return;
-  state.activeLeadId = leadId;
-
-  document.getElementById("drawerTitle").textContent = lead.empresa;
-  document.getElementById("drawerSubtitle").textContent = `${lead.vertical} · ${lead.ciudad || "Córdoba"} · Estado: ${lead.estado}`;
-
-  const safeFuente = lead.fuenteUrl && /^https?:\/\//i.test(lead.fuenteUrl) ? lead.fuenteUrl : "https://estudioenjambre.com";
-  const statuses = ["Pendiente de revisión", "En seguimiento", "Enviado", "Respondido", "Cerrado", "Descartado"];
-
-  document.getElementById("drawerBody").innerHTML = `
-    <div class="field">
-      <label>Estado del prospecto</label>
-      <select id="drawerStatus" onchange="updateLeadStatusManual('${lead.id}', this.value)">
-        ${statuses.map((s) => `<option value="${escapeAttr(s)}" ${lead.estado === s ? "selected" : ""}>${escapeHtml(s)}</option>`).join("")}
-      </select>
-    </div>
-
-    <div class="grid-2" style="gap:10px;">
-      <div class="field">
-        <label>Sitio Web</label>
-        <input id="drawerWeb" type="text" value="${escapeAttr(lead.web || "")}" placeholder="https://..." />
+        <!-- Memoria de Referencia Activa -->
+        <div class="pt-4 border-t border-[#1E222D] space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="memoriaTitulo" class="text-[10px] font-mono uppercase tracking-wider text-zinc-400">MEMORIA DE REFERENCIA ACTIVA (1 SEMILLAS)</span>
+            <label class="flex items-center gap-2 text-xs text-zinc-200 cursor-pointer">
+              <input id="prioritizeSeedsCheckbox" type="checkbox" checked class="rounded border-zinc-600 bg-[#090A0D] text-amber-500 focus:ring-0" />
+              <span>Priorizar perfiles similares a mis cargas manuales</span>
+            </label>
+          </div>
+          <p class="text-xs text-zinc-400">
+            Las empresas cargadas manualmente o marcadas como semilla en su ficha orientan futuras búsquedas automáticas hacia rubros y servicios afines.
+          </p>
+          <div id="seedsChipsContainer" class="flex flex-wrap items-center gap-2 pt-1"></div>
+        </div>
       </div>
-      <div class="field">
-        <label>Instagram</label>
-        <input id="drawerInstagram" type="text" value="${escapeAttr(lead.instagram || "")}" placeholder="@usuario" />
-      </div>
-      <div class="field">
-        <label>LinkedIn</label>
-        <input id="drawerLinkedin" type="text" value="${escapeAttr(lead.linkedin || "")}" placeholder="https://linkedin.com/..." />
-      </div>
-      <div class="field">
-        <label>Email</label>
-        <input id="drawerEmail" type="email" value="${escapeAttr(lead.email || "")}" placeholder="contacto@empresa.com" />
-      </div>
-      <div class="field">
-        <label>Teléfono / WhatsApp</label>
-        <input id="drawerPhone" type="text" value="${escapeAttr(lead.telefono || "")}" placeholder="+54 9 351..." />
-      </div>
-      <div class="field">
-        <label>Canal de envío</label>
-        <select id="drawerChannel">
-          <option value="Mail" ${lead.canalPreferido === "Mail" ? "selected" : ""}>Mail</option>
-          <option value="WhatsApp" ${lead.canalPreferido === "WhatsApp" ? "selected" : ""}>WhatsApp</option>
+
+      <!-- Right Sidebar Card (4 cols): Frecuencia & Reglas Operativas -->
+      <aside class="lg:col-span-4 bg-[#0E1015] border border-[#1E222D] rounded-xl p-5 space-y-4">
+        <h2 class="font-mono text-xs uppercase tracking-wider text-zinc-200 font-semibold">FRECUENCIA &amp; REGLAS OPERATIVAS</h2>
+
+        <div class="bg-[#13161E] border border-[#222736] rounded-lg p-3.5 space-y-1">
+          <div class="font-mono text-[11px] uppercase text-amber-400 font-semibold">&gt; BAJO DEMANDA</div>
+          <p class="text-xs text-zinc-300 leading-relaxed">
+            Corré el radar cuando quieras sumar candidatos o cargá 1 dato arriba al instante sin gastar de más.
+          </p>
+        </div>
+
+        <div class="bg-[#13161E] border border-[#222736] rounded-lg p-3.5 space-y-1">
+          <div class="font-mono text-[11px] uppercase text-amber-400 font-semibold">&gt; CADENCIA SUGERIDA</div>
+          <p class="text-xs text-zinc-300 leading-relaxed">
+            1 tanda corta diaria de 3 a 5 prospectos en Córdoba y Argentina, revisados en bloque y confirmados por vos.
+          </p>
+        </div>
+
+        <div class="bg-[#13161E] border border-[#222736] rounded-lg p-3.5 space-y-1">
+          <div class="font-mono text-[11px] uppercase text-amber-400 font-semibold">&gt; ÚLTIMA EJECUCIÓN</div>
+          <p id="ultimaEjecucionText" class="text-xs text-zinc-400 leading-relaxed">
+            Aún no ejecutado en esta sesión
+          </p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- TAB 2: {Bandeja} -->
+    <section id="panel-bandeja" class="tab-panel hidden space-y-3">
+      <div class="bg-[#0E1015] border border-[#1E222D] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="font-display font-bold text-base text-white">{Bandeja} — Pendientes de Revisión y Borradores</h2>
+          <p class="text-xs text-zinc-400">Validá los borradores generados, editá el mensaje y enviá o mové a la base.</p>
+        </div>
+        <select id="bandejaVerticalFilter" class="bg-[#13161E] border border-[#222736] rounded-lg px-3 py-1.5 text-xs text-zinc-200">
+          <option value="ALL">Todas las verticales</option>
+          <option value="Cobertura de Eventos">Cobertura de Eventos</option>
+          <option value="Seguimiento de Obras">Seguimiento de Obras</option>
+          <option value="Producción de Video">Producción de Video</option>
+          <option value="PyMEs y Emprendedores">PyMEs y Emprendedores</option>
         </select>
       </div>
-    </div>
+      <div id="bandejaCards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+    </section>
 
-    <div class="source-box" style="margin-bottom:12px;">
-      <strong>Enlace / Fuente de donde se extrajo la información:</strong><br/>
-      <a href="${escapeAttr(safeFuente)}" target="_blank" rel="noopener noreferrer">${escapeHtml(safeFuente)}</a>
-      <div class="field" style="margin-top:8px; margin-bottom:0;">
-        <label>URL de Fuente Registrada</label>
-        <input id="drawerFuenteUrl" type="text" value="${escapeAttr(lead.fuenteUrl || safeFuente)}" />
+    <!-- TAB 3: {Base_Datos} -->
+    <section id="panel-base_datos" class="tab-panel hidden space-y-3">
+      <div class="bg-[#0E1015] border border-[#1E222D] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="font-display font-bold text-base text-white">{Base_Datos} — Prospectos Registrados</h2>
+          <p class="text-xs text-zinc-400">Actualizá el estado de cada prospecto o abrí su ficha para editar y enviar.</p>
+        </div>
+        <input id="baseSearchInput" type="text" placeholder="Filtrar por nombre, vertical o fuente..." class="bg-[#13161E] border border-[#222736] rounded-lg px-3 py-1.5 text-xs text-zinc-100 w-full sm:w-64" />
+      </div>
+      <div class="bg-[#0E1015] border border-[#1E222D] rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[#1E222D] bg-[#13161E]/70 text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+                <th class="py-2.5 px-3.5">Prospecto</th>
+                <th class="py-2.5 px-3.5">Vertical</th>
+                <th class="py-2.5 px-3.5">Fuente Asentada</th>
+                <th class="py-2.5 px-3.5">Estado</th>
+                <th class="py-2.5 px-3.5 text-right">Ficha</th>
+              </tr>
+            </thead>
+            <tbody id="baseTableBody" class="divide-y divide-[#1E222D] text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: _Configuración -->
+    <section id="panel-configuracion" class="tab-panel hidden">
+      <div class="bg-[#0E1015] border border-[#1E222D] rounded-xl p-5 max-w-2xl space-y-4">
+        <div>
+          <h2 class="font-display font-bold text-base text-white">_Configuración</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">Ajustes locales de espacio, firma y envío asistido.</p>
+        </div>
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="block text-zinc-400 mb-1">Espacio de almacenamiento local</label>
+            <input id="cfgWorkspace" type="text" class="w-full bg-[#13161E] border border-[#222736] rounded-lg px-3 py-2 font-mono text-zinc-100" />
+          </div>
+          <div>
+            <label class="block text-zinc-400 mb-1">Firma / Remitente</label>
+            <input id="cfgSender" type="text" class="w-full bg-[#13161E] border border-[#222736] rounded-lg px-3 py-2 text-zinc-100" />
+          </div>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <button id="btnSaveConfig" type="button" class="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs px-4 py-2 rounded-lg cursor-pointer">
+            Guardar ajustes
+          </button>
+          <button id="btnResetSession" type="button" class="bg-[#13161E] hover:bg-zinc-800 text-zinc-300 border border-[#222736] text-xs px-3 py-2 rounded-lg cursor-pointer">
+            Restaurar demo inicial
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- MODAL / DRAWER DE FICHA -->
+  <div id="fichaModalBackdrop" class="fixed inset-0 z-40 bg-black/75 hidden"></div>
+  <div id="fichaModal" class="fixed inset-y-0 right-0 z-50 w-full max-w-lg bg-[#0E1015] border-l border-[#1E222D] transform translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="p-4 border-b border-[#1E222D] flex items-center justify-between">
+      <div>
+        <span id="fichaVerticalBadge" class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30"></span>
+        <h3 id="fichaTitle" class="font-display font-bold text-base text-white mt-1"></h3>
+      </div>
+      <button id="btnCloseFicha" type="button" class="text-xs font-mono text-zinc-400 hover:text-white bg-[#13161E] border border-[#222736] px-2.5 py-1 rounded cursor-pointer">
+        ✕
+      </button>
+    </div>
+    <div class="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-zinc-400 mb-1">Estado</label>
+          <select id="fichaStatus" class="w-full bg-[#13161E] border border-[#222736] rounded-lg px-2.5 py-1.5 text-zinc-100">
+            <option value="Pendiente de revisión">Pendiente de revisión</option>
+            <option value="Listo para enviar">Listo para enviar</option>
+            <option value="Enviado">Enviado</option>
+            <option value="En seguimiento">En seguimiento</option>
+            <option value="Cerrado">Cerrado</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-zinc-400 mb-1">Canal</label>
+          <select id="fichaChannel" class="w-full bg-[#13161E] border border-[#222736] rounded-lg px-2.5 py-1.5 text-zinc-100">
+            <option value="Mail">Mail</option>
+            <option value="WhatsApp">WhatsApp</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-zinc-400 mb-1">Correo / Teléfono</label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <input id="fichaEmail" type="text" class="bg-[#13161E] border border-[#222736] rounded-lg px-2.5 py-1.5 text-zinc-100" />
+          <input id="fichaPhone" type="text" class="bg-[#13161E] border border-[#222736] rounded-lg px-2.5 py-1.5 text-zinc-100" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-zinc-400 mb-1">Fuente asentada (URL / Perfil)</label>
+        <input id="fichaSource" type="text" class="w-full bg-[#13161E] border border-[#222736] rounded-lg px-2.5 py-1.5 font-mono text-amber-300" />
+      </div>
+      <div>
+        <label class="block text-zinc-400 mb-1">Borrador de mensaje</label>
+        <textarea id="fichaMessage" rows="6" class="w-full bg-[#13161E] border border-[#222736] rounded-lg p-2.5 text-zinc-100 leading-relaxed"></textarea>
       </div>
     </div>
-
-    <div class="field">
-      <label>Asunto del mensaje</label>
-      <input id="drawerSubject" type="text" value="${escapeAttr(lead.asunto || "")}" />
+    <div class="p-4 border-t border-[#1E222D] flex items-center justify-between gap-2">
+      <button id="btnSaveFicha" type="button" class="bg-[#13161E] hover:bg-zinc-800 text-zinc-100 border border-[#222736] text-xs font-medium px-3.5 py-2 rounded-lg cursor-pointer">
+        Guardar
+      </button>
+      <button id="btnSendFicha" type="button" class="bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer">
+        Marcar Enviado / Abrir Canal
+      </button>
     </div>
+  </div>
 
-    <div class="field">
-      <label>Mensaje de outreach</label>
-      <textarea id="drawerMessage">${escapeHtml(lead.mensaje || "")}</textarea>
-    </div>
+  <!-- TOAST -->
+  <div id="toastBox" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2"></div>
 
-    <label class="checkbox-row">
-      <input id="drawerIsSeed" type="checkbox" ${lead.isSeed ? "checked" : ""} />
-      <span>Marcar como semilla en memoria para guiar futuras búsquedas</span>
-    </label>
+  <script>
+    (function () {
+      const STORAGE_KEY = 'estudio_enjambre_radar_classic_v1';
 
-    <div class="row-actions">
-      <button class="btn" onclick="saveDrawerChanges('${lead.id}')">Guardar cambios</button>
-      <button class="btn" onclick="findRelatedCompanies('${lead.id}')">Buscar empresas relacionadas</button>
-      <button id="btnSendOutreach" class="btn btn-primary" onclick="sendLeadOutreach('${lead.id}')">Enviar ahora</button>
-    </div>
-  `;
+      const INITIAL_DATA = {
+        activeTab: 'descubrir',
+        workspace: 'estudio-enjambre-cba',
+        sender: 'Estudio Enjambre · Córdoba',
+        lastRun: 'Aún no ejecutado en esta sesión',
+        prioritizeSeeds: true,
+        seeds: [
+          {
+            id: 's1',
+            name: 'Desarrollos Cañada Córdoba',
+            vertical: '_Seguimiento de Obras',
+            sourceUrl: 'https://desarrolloscanada.com.ar'
+          }
+        ],
+        leads: [
+          {
+            id: 'l1',
+            name: 'Desarrollos Cañada Córdoba',
+            vertical: 'Seguimiento de Obras',
+            zone: 'Córdoba, Argentina',
+            sourceUrl: 'https://desarrolloscanada.com.ar',
+            email: 'contacto@desarrolloscanada.com.ar',
+            phone: '+54 9 351 400 1122',
+            status: 'Pendiente de revisión',
+            channel: 'Mail',
+            inBandeja: true,
+            message: 'Hola equipo de Desarrollos Cañada, desde Estudio Enjambre (Córdoba) hacemos seguimiento audiovisual y aéreo de obra para mostrar avances reales a compradores e inversores. ¿Les mando un ejemplo de entrega?'
+          },
+          {
+            id: 'l2',
+            name: 'Estancia & Quinta Los Aromos',
+            vertical: 'Cobertura de Eventos',
+            zone: 'Córdoba, Argentina',
+            sourceUrl: 'https://www.instagram.com/quintalosaromos.cba/',
+            email: 'eventos@quintalosaromos.com.ar',
+            phone: '+54 9 351 400 3344',
+            status: 'Pendiente de revisión',
+            channel: 'WhatsApp',
+            inBandeja: true,
+            message: 'Hola! Desde Estudio Enjambre cubrimos eventos en Córdoba (fiestas de fin de año, encuentros de verano y eventos corporativos) con foto, video y tomas dinámicas. ¿Tienen fechas abiertas para coordinar cobertura?'
+          },
+          {
+            id: 'l3',
+            name: 'Productora & Agenciero Sur',
+            vertical: 'Producción de Video',
+            zone: 'Córdoba, Argentina',
+            sourceUrl: 'https://www.linkedin.com/company/agenciero-sur-cba/',
+            email: 'hola@agencierosur.com.ar',
+            phone: '+54 9 351 400 5566',
+            status: 'Pendiente de revisión',
+            channel: 'Mail',
+            inBandeja: true,
+            message: 'Hola equipo de Agenciero Sur, en Estudio Enjambre trabajamos como aliado audiovisual en Córdoba para campañas, eventos y piezas de marca. ¿Sumamos capacidad en los próximos proyectos?'
+          }
+        ],
+        radarCandidates: []
+      };
 
-  document.getElementById("drawerBackdrop").classList.add("open");
-}
+      let db = JSON.parse(JSON.stringify(INITIAL_DATA));
+      let currentEditingId = null;
 
-function closeDrawer() {
-  document.getElementById("drawerBackdrop").classList.remove("open");
-  state.activeLeadId = null;
-}
-
-function saveDrawerChanges(leadId) {
-  const lead = state.leads.find((l) => l.id === leadId);
-  if (!lead) return;
-
-  lead.web = document.getElementById("drawerWeb").value.trim();
-  lead.instagram = document.getElementById("drawerInstagram").value.trim();
-  lead.linkedin = document.getElementById("drawerLinkedin").value.trim();
-  lead.email = document.getElementById("drawerEmail").value.trim();
-  lead.telefono = document.getElementById("drawerPhone").value.trim();
-  lead.canalPreferido = document.getElementById("drawerChannel").value;
-  lead.fuenteUrl = document.getElementById("drawerFuenteUrl").value.trim() || lead.fuenteUrl;
-  lead.asunto = document.getElementById("drawerSubject").value.trim();
-  lead.mensaje = document.getElementById("drawerMessage").value.trim();
-  lead.isSeed = document.getElementById("drawerIsSeed").checked;
-
-  persistState();
-  updateBadgesAndKpis();
-  renderBandeja();
-  renderBaseTable();
-  toast(`Cambios guardados en "${lead.empresa}".`, "ok");
-}
-
-async function sendLeadOutreach(leadId) {
-  saveDrawerChanges(leadId);
-  const lead = state.leads.find((l) => l.id === leadId);
-  if (!lead) return;
-
-  const channel = lead.canalPreferido || "Mail";
-  const btn = document.getElementById("btnSendOutreach");
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = "Enviando...";
-  }
-
-  try {
-    if (channel === "Mail") {
-      if (!lead.email) {
-        toast("Completá el correo electrónico del prospecto para enviar por Mail.", "err");
-        return;
+      function saveDb() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        } catch (e) {}
       }
-      const mailEndpoint = (state.config.mailWebhook || state.config.crmWebhook || "").trim();
-      if (mailEndpoint) {
-        const resp = await fetch(mailEndpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            canal: "Mail",
-            from: state.config.senderEmail || "hola@estudioenjambre.com",
-            to: lead.email,
-            empresa: lead.empresa,
-            vertical: lead.vertical,
-            subject: lead.asunto,
-            message: lead.mensaje,
-            fuenteUrl: lead.fuenteUrl
-          })
+
+      function loadDb() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.leads)) {
+              db = { ...JSON.parse(JSON.stringify(INITIAL_DATA)), ...parsed };
+            }
+          }
+        } catch (e) {}
+      }
+
+      function notify(msg) {
+        const box = document.getElementById('toastBox');
+        const el = document.createElement('div');
+        el.className = 'bg-[#13161E] border border-amber-500/40 text-amber-200 text-xs px-3.5 py-2 rounded-lg shadow-lg';
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 250);
+        }, 2800);
+      }
+
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function setActiveTab(tab) {
+        db.activeTab = tab;
+        saveDb();
+        document.querySelectorAll('.tab-panel').forEach(p => {
+          p.classList.toggle('hidden', p.id !== `panel-${tab}`);
         });
-        if (!resp.ok) throw new Error(`Webhook de mail respondió ${resp.status}`);
-        lead.estado = "Enviado";
-        persistState();
-        updateBadgesAndKpis();
-        renderBandeja();
-        renderBaseTable();
-        closeDrawer();
-        toast(`Mail enviado automáticamente a ${lead.email}.`, "ok");
-      } else {
-        // Envío automático vía cliente de correo predeterminado cuando no hay webhook HTTP configurado
-        const mailto = `mailto:${encodeURIComponent(lead.email)}?subject=${encodeURIComponent(lead.asunto || "Estudio Enjambre")}&body=${encodeURIComponent(lead.mensaje || "")}`;
-        lead.estado = "Enviado";
-        persistState();
-        updateBadgesAndKpis();
-        renderBandeja();
-        renderBaseTable();
-        closeDrawer();
-        window.open(mailto, "_blank", "noopener,noreferrer");
-        toast(`Mail disparado a ${lead.email} y marcado como Enviado.`, "ok");
+        document.querySelectorAll('.nav-pill').forEach(btn => {
+          const isCurrent = btn.dataset.tab === tab;
+          btn.className = isCurrent
+            ? 'nav-pill px-3 py-1.5 rounded-md font-mono text-xs font-semibold transition flex items-center gap-2 cursor-pointer whitespace-nowrap bg-amber-500 text-zinc-950'
+            : 'nav-pill px-3 py-1.5 rounded-md font-mono text-xs transition flex items-center gap-2 cursor-pointer whitespace-nowrap text-zinc-300 hover:text-white hover:bg-[#13161E]';
+        });
       }
-    } else {
-      const cleanPhone = String(lead.telefono || "").replace(/\D/g, "");
-      if (cleanPhone) {
-        const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(lead.mensaje || "")}`;
-        window.open(waUrl, "_blank", "noopener,noreferrer");
+
+      function refreshMetrics() {
+        const pendientes = db.leads.filter(l => l.inBandeja || l.status === 'Pendiente de revisión').length;
+        const enviados = db.leads.filter(l => l.status === 'Enviado').length;
+        const total = db.leads.length;
+        const semillas = db.seeds.length;
+
+        document.getElementById('navBadgeBandeja').textContent = pendientes;
+        document.getElementById('navBadgeBase').textContent = total;
+
+        document.getElementById('metricPendientes').textContent = pendientes;
+        document.getElementById('metricSemillas').textContent = semillas;
+        document.getElementById('metricEnviados').textContent = enviados;
+        document.getElementById('metricTotalBase').textContent = total;
+
+        document.getElementById('memoriaTitulo').textContent = `MEMORIA DE REFERENCIA ACTIVA (${semillas} SEMILLAS)`;
+        document.getElementById('ultimaEjecucionText').textContent = db.lastRun || 'Aún no ejecutado en esta sesión';
       }
-      lead.estado = "Enviado";
-      persistState();
-      updateBadgesAndKpis();
+
+      function renderSeedsChips() {
+        const container = document.getElementById('seedsChipsContainer');
+        if (!db.seeds.length) {
+          container.innerHTML = '<span class="text-xs text-zinc-500">Sin semillas guardadas.</span>';
+          return;
+        }
+        container.innerHTML = db.seeds.map(s => `
+          <button type="button" data-seed-name="${esc(s.name)}" class="seed-chip bg-[#13161E] hover:border-amber-500/50 border border-[#222736] rounded-lg px-3 py-1.5 text-xs text-zinc-200 transition cursor-pointer">
+            <span>${esc(s.name)}</span>
+            <span class="text-zinc-500 mx-1">·</span>
+            <span class="font-mono text-amber-400">${esc(s.vertical)}</span>
+          </button>
+        `).join('');
+
+        container.querySelectorAll('.seed-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('eventCoverageQuery').value = `Eventos similares a ${btn.dataset.seedName}`;
+            notify(`Referencia cargada: ${btn.dataset.seedName}`);
+          });
+        });
+      }
+
+      function buildDraft(name, vertical, zone, eventDetail) {
+        if (vertical === 'Cobertura de Eventos') {
+          const focus = eventDetail ? ` (${eventDetail})` : ' (eventos de verano, fin de año, ferias y encuentros corporativos)';
+          return `Hola equipo de ${name}, desde ${db.sender} ofrecemos cobertura audiovisual para eventos en ${zone}${focus}: registro en video, fotografía y tomas dinámicas listas para difundir. ¿Les comparto propuestas y disponibilidad?`;
+        }
+        if (vertical === 'Seguimiento de Obras') {
+          return `Hola equipo de ${name}, desde ${db.sender} realizamos seguimiento audiovisual y aéreo de obras en ${zone} para documentar avances y reportar a dirección o clientes. ¿Coordinamos una prueba?`;
+        }
+        if (vertical === 'PyMEs y Emprendedores') {
+          return `Hola ${name}, desde ${db.sender} ayudamos a marcas y comercios en ${zone} con piezas de video y fotos pensadas para atraer clientes y potenciar campañas. ¿Te paso ideas?`;
+        }
+        return `Hola equipo de ${name}, desde ${db.sender} trabajamos producción audiovisual en ${zone} para marcas, eventos y proyectos especiales. ¿Conversamos?`;
+      }
+
+      function createLead({ name, vertical, zone, sourceUrl, eventDetail }) {
+        const cleanName = name.trim();
+        const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 16) || 'prospecto';
+        return {
+          id: `lead-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          name: cleanName,
+          vertical,
+          zone: zone || 'Córdoba, Argentina',
+          sourceUrl: sourceUrl || `https://www.instagram.com/${slug}/`,
+          email: `contacto@${slug}.com.ar`,
+          phone: '+54 9 351 555 0188',
+          status: 'Pendiente de revisión',
+          channel: 'Mail',
+          inBandeja: true,
+          message: buildDraft(cleanName, vertical, zone || 'Córdoba, Argentina', eventDetail)
+        };
+      }
+
+      function runRadar() {
+        const checkedVerticals = Array.from(document.querySelectorAll('.vertical-checkbox:checked')).map(cb => cb.value);
+        const activeVerticals = checkedVerticals.length ? checkedVerticals : ['Cobertura de Eventos'];
+        const zone = (document.getElementById('radarZone').value || 'Córdoba, Argentina').trim();
+        const batchSize = parseInt(document.getElementById('radarBatchCount').value, 10) || 5;
+        const eventQuery = (document.getElementById('eventCoverageQuery').value || '').trim();
+        const seedLead = db.prioritizeSeeds && db.seeds.length ? db.seeds[0].name : '';
+
+        const poolByVertical = {
+          'Cobertura de Eventos': [
+            { name: 'Festival Sabores & Sierras', url: 'https://www.instagram.com/saboressierras.cba/' },
+            { name: 'Cámara Empresaria del Centro — Brindis Anual', url: 'https://www.linkedin.com/company/camara-empresaria-centro/' },
+            { name: 'Parador & Sunset Valle de Punilla', url: 'https://www.instagram.com/sunsetpunilla/' },
+            { name: 'Expo Emprendedores Córdoba', url: 'https://expoemprendedorescba.com.ar' },
+            { name: 'Bodega & Finca del Mirador', url: 'https://www.instagram.com/bodegadelmirador.cba/' }
+          ],
+          'Seguimiento de Obras': [
+            { name: 'Edificio Altos de Alberdi', url: 'https://altosdealberdi.com.ar' },
+            { name: 'Urbanización Bosque Serrano', url: 'https://bosqueserrano.com.ar' }
+          ],
+          'Producción de Video': [
+            { name: 'Estudio Creativo Norte', url: 'https://www.linkedin.com/company/estudiocreativonorte/' },
+            { name: 'Ciclo Charlas & Innovación CBA', url: 'https://cicloinnovacioncba.com.ar' }
+          ],
+          'PyMEs y Emprendedores': [
+            { name: 'Tostadores & Café Güemes', url: 'https://www.instagram.com/cafeguemes.cba/' },
+            { name: 'Mercado Local Cerro', url: 'https://mercadolocalcerro.com.ar' }
+          ]
+        };
+
+        const generated = [];
+        const existingNames = new Set(db.leads.map(l => l.name.toLowerCase()));
+
+        for (let i = 0; i < batchSize; i++) {
+          const v = activeVerticals[i % activeVerticals.length];
+          const options = poolByVertical[v] || poolByVertical['Cobertura de Eventos'];
+          const pick = options[i % options.length];
+          let candidateName = pick.name;
+
+          if (v === 'Cobertura de Eventos' && eventQuery && i === 0) {
+            candidateName = `${pick.name} · ${eventQuery}`;
+          } else if (existingNames.has(candidateName.toLowerCase())) {
+            candidateName = `${pick.name} (${zone.split(',')[0]})`;
+          }
+
+          generated.push(createLead({
+            name: candidateName,
+            vertical: v,
+            zone,
+            sourceUrl: pick.url,
+            eventDetail: v === 'Cobertura de Eventos' ? (eventQuery || (seedLead ? `referencia ${seedLead}` : '')) : ''
+          }));
+        }
+
+        db.radarCandidates = generated;
+        db.lastRun = `Ejecutado hoy · ${generated.length} candidatos (${zone})`;
+        saveDb();
+        refreshMetrics();
+        renderRadarCandidates();
+        notify(`Radar ejecutado: ${generated.length} prospectos listos para sumar`);
+      }
+
+      function renderRadarCandidates() {
+        const area = document.getElementById('radarResultsArea');
+        const list = document.getElementById('radarResultsList');
+        const countLabel = document.getElementById('radarResultsCountLabel');
+
+        if (!db.radarCandidates.length) {
+          area.classList.add('hidden');
+          return;
+        }
+        area.classList.remove('hidden');
+        countLabel.textContent = `${db.radarCandidates.length} resultados`;
+
+        list.innerHTML = db.radarCandidates.map((c, idx) => `
+          <div class="bg-[#13161E] border border-[#222736] rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-medium text-xs sm:text-sm text-white">${esc(c.name)}</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">${esc(c.vertical)}</span>
+              </div>
+              <div class="text-[11px] font-mono text-zinc-400 truncate mt-0.5">${esc(c.zone)} · ${esc(c.sourceUrl)}</div>
+            </div>
+            <button type="button" data-add-idx="${idx}" class="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs px-3 py-1.5 rounded-lg shrink-0 cursor-pointer">
+              Sumar a Bandeja
+            </button>
+          </div>
+        `).join('');
+
+        list.querySelectorAll('[data-add-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.dataset.addIdx, 10);
+            const item = db.radarCandidates[idx];
+            if (!item) return;
+            db.leads.unshift({ ...item, id: `lead-${Date.now()}-${idx}`, inBandeja: true, status: 'Pendiente de revisión' });
+            db.radarCandidates.splice(idx, 1);
+            saveDb();
+            refreshMetrics();
+            renderRadarCandidates();
+            renderBandeja();
+            renderBase();
+            notify(`"${item.name}" agregado a {Bandeja}`);
+          });
+        });
+      }
+
+      function renderBandeja() {
+        const filterVal = document.getElementById('bandejaVerticalFilter').value;
+        const container = document.getElementById('bandejaCards');
+        const list = db.leads.filter(l => (l.inBandeja || l.status === 'Pendiente de revisión') && (filterVal === 'ALL' || l.vertical === filterVal));
+
+        if (!list.length) {
+          container.innerHTML = '<div class="col-span-full bg-[#0E1015] border border-[#1E222D] rounded-xl p-8 text-center text-xs text-zinc-500">No hay prospectos pendientes en {Bandeja}.</div>';
+          return;
+        }
+
+        container.innerHTML = list.map(l => `
+          <article class="bg-[#0E1015] border border-[#1E222D] rounded-xl p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">${esc(l.vertical)}</span>
+                <span class="text-[10px] font-mono text-zinc-400">${esc(l.status)}</span>
+              </div>
+              <h3 class="font-display font-bold text-sm text-white">${esc(l.name)}</h3>
+              <div class="text-[11px] font-mono text-zinc-400 truncate">${esc(l.sourceUrl)}</div>
+              <p class="text-xs text-zinc-300 bg-[#13161E] border border-[#222736] rounded-lg p-2.5">${esc(l.message)}</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#1E222D]">
+              <button type="button" data-open-id="${esc(l.id)}" class="bg-[#13161E] hover:bg-zinc-800 text-zinc-200 border border-[#222736] text-xs px-3 py-1.5 rounded-lg cursor-pointer">
+                Revisar ficha
+              </button>
+              <button type="button" data-send-id="${esc(l.id)}" class="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs px-3 py-1.5 rounded-lg cursor-pointer">
+                Marcar enviado
+              </button>
+            </div>
+          </article>
+        `).join('');
+
+        container.querySelectorAll('[data-open-id]').forEach(btn => {
+          btn.addEventListener('click', () => openFicha(btn.dataset.openId));
+        });
+        container.querySelectorAll('[data-send-id]').forEach(btn => {
+          btn.addEventListener('click', () => markLeadSent(btn.dataset.sendId));
+        });
+      }
+
+      function renderBase() {
+        const q = (document.getElementById('baseSearchInput').value || '').trim().toLowerCase();
+        const tbody = document.getElementById('baseTableBody');
+        const rows = db.leads.filter(l => !q || `${l.name} ${l.vertical} ${l.sourceUrl} ${l.status}`.toLowerCase().includes(q));
+
+        tbody.innerHTML = rows.map(l => `
+          <tr class="hover:bg-[#13161E]/60">
+            <td class="py-2.5 px-3.5 font-medium text-white">${esc(l.name)}</td>
+            <td class="py-2.5 px-3.5 font-mono text-[11px] text-amber-300">${esc(l.vertical)}</td>
+            <td class="py-2.5 px-3.5 font-mono text-[11px] text-zinc-400 truncate max-w-xs">${esc(l.sourceUrl)}</td>
+            <td class="py-2.5 px-3.5">
+              <select data-status-id="${esc(l.id)}" class="bg-[#13161E] border border-[#222736] rounded px-2 py-1 text-xs text-zinc-100">
+                <option value="Pendiente de revisión" ${l.status === 'Pendiente de revisión' ? 'selected' : ''}>Pendiente de revisión</option>
+                <option value="Listo para enviar" ${l.status === 'Listo para enviar' ? 'selected' : ''}>Listo para enviar</option>
+                <option value="Enviado" ${l.status === 'Enviado' ? 'selected' : ''}>Enviado</option>
+                <option value="En seguimiento" ${l.status === 'En seguimiento' ? 'selected' : ''}>En seguimiento</option>
+                <option value="Cerrado" ${l.status === 'Cerrado' ? 'selected' : ''}>Cerrado</option>
+              </select>
+            </td>
+            <td class="py-2.5 px-3.5 text-right">
+              <button type="button" data-open-id="${esc(l.id)}" class="bg-[#13161E] hover:bg-zinc-800 text-amber-300 border border-[#222736] text-xs px-2.5 py-1 rounded cursor-pointer">
+                Abrir
+              </button>
+            </td>
+          </tr>
+        `).join('');
+
+        tbody.querySelectorAll('[data-status-id]').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const target = db.leads.find(x => x.id === sel.dataset.statusId);
+            if (target) {
+              target.status = sel.value;
+              if (sel.value === 'Enviado') target.inBandeja = false;
+              saveDb();
+              refreshMetrics();
+              renderBandeja();
+              notify(`Estado actualizado: ${target.name} → ${sel.value}`);
+            }
+          });
+        });
+
+        tbody.querySelectorAll('[data-open-id]').forEach(btn => {
+          btn.addEventListener('click', () => openFicha(btn.dataset.openId));
+        });
+      }
+
+      function markLeadSent(id) {
+        const target = db.leads.find(x => x.id === id);
+        if (!target) return;
+        target.status = 'Enviado';
+        target.inBandeja = false;
+        saveDb();
+        refreshMetrics();
+        renderBandeja();
+        renderBase();
+        notify(`Marcado como enviado: ${target.name}`);
+      }
+
+      function openFicha(id) {
+        const lead = db.leads.find(x => x.id === id);
+        if (!lead) return;
+        currentEditingId = id;
+        document.getElementById('fichaVerticalBadge').textContent = lead.vertical;
+        document.getElementById('fichaTitle').textContent = lead.name;
+        document.getElementById('fichaStatus').value = lead.status;
+        document.getElementById('fichaChannel').value = lead.channel || 'Mail';
+        document.getElementById('fichaEmail').value = lead.email || '';
+        document.getElementById('fichaPhone').value = lead.phone || '';
+        document.getElementById('fichaSource').value = lead.sourceUrl || '';
+        document.getElementById('fichaMessage').value = lead.message || '';
+
+        document.getElementById('fichaModalBackdrop').classList.remove('hidden');
+        document.getElementById('fichaModal').classList.remove('translate-x-full');
+      }
+
+      function closeFicha() {
+        currentEditingId = null;
+        document.getElementById('fichaModalBackdrop').classList.add('hidden');
+        document.getElementById('fichaModal').classList.add('translate-x-full');
+      }
+
+      function saveFicha(markSent = false) {
+        const lead = db.leads.find(x => x.id === currentEditingId);
+        if (!lead) return;
+        lead.status = markSent ? 'Enviado' : document.getElementById('fichaStatus').value;
+        lead.channel = document.getElementById('fichaChannel').value;
+        lead.email = document.getElementById('fichaEmail').value.trim();
+        lead.phone = document.getElementById('fichaPhone').value.trim();
+        lead.sourceUrl = document.getElementById('fichaSource').value.trim();
+        lead.message = document.getElementById('fichaMessage').value.trim();
+        if (markSent) lead.inBandeja = false;
+
+        saveDb();
+        refreshMetrics();
+        renderBandeja();
+        renderBase();
+        notify(markSent ? `Enviado: ${lead.name}` : `Cambios guardados en ${lead.name}`);
+        closeFicha();
+      }
+
+      function bindAll() {
+        document.querySelectorAll('.nav-pill').forEach(btn => {
+          btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+        });
+
+        document.getElementById('quickIntakeForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const inp = document.getElementById('quickIntakeInput');
+          const val = (inp.value || '').trim();
+          if (!val) {
+            notify('Ingresá un dato rápido para investigar y redactar');
+            return;
+          }
+          const isUrl = val.startsWith('http://') || val.startsWith('https://');
+          const leadName = isUrl ? val.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : val;
+          const newLead = createLead({
+            name: leadName,
+            vertical: 'Cobertura de Eventos',
+            zone: document.getElementById('radarZone').value || 'Córdoba, Argentina',
+            sourceUrl: isUrl ? val : `https://www.instagram.com/${leadName.toLowerCase().replace(/[^a-z0-9]+/g, '')}/`,
+            eventDetail: val
+          });
+          db.leads.unshift(newLead);
+          db.seeds.unshift({
+            id: `seed-${Date.now()}`,
+            name: leadName,
+            vertical: '_Cobertura de Eventos',
+            sourceUrl: newLead.sourceUrl
+          });
+          inp.value = '';
+          saveDb();
+          refreshMetrics();
+          renderSeedsChips();
+          renderBandeja();
+          renderBase();
+          notify(`Prospecto cargado y borrador listo: ${leadName}`);
+        });
+
+        document.getElementById('btnEjecutarRadar').addEventListener('click', runRadar);
+        document.getElementById('prioritizeSeedsCheckbox').addEventListener('change', e => {
+          db.prioritizeSeeds = e.target.checked;
+          saveDb();
+        });
+
+        document.getElementById('bandejaVerticalFilter').addEventListener('change', renderBandeja);
+        document.getElementById('baseSearchInput').addEventListener('input', renderBase);
+
+        document.getElementById('cfgWorkspace').value = db.workspace;
+        document.getElementById('cfgSender').value = db.sender;
+        document.getElementById('btnSaveConfig').addEventListener('click', () => {
+          db.workspace = document.getElementById('cfgWorkspace').value.trim() || 'estudio-enjambre-cba';
+          db.sender = document.getElementById('cfgSender').value.trim() || 'Estudio Enjambre · Córdoba';
+          saveDb();
+          notify('Configuración guardada');
+        });
+
+        document.getElementById('btnResetSession').addEventListener('click', () => {
+          db = JSON.parse(JSON.stringify(INITIAL_DATA));
+          saveDb();
+          setActiveTab('descubrir');
+          refreshMetrics();
+          renderSeedsChips();
+          renderRadarCandidates();
+          renderBandeja();
+          renderBase();
+          notify('Demo restaurada al estado inicial');
+        });
+
+        document.getElementById('btnCloseFicha').addEventListener('click', closeFicha);
+        document.getElementById('fichaModalBackdrop').addEventListener('click', closeFicha);
+        document.getElementById('btnSaveFicha').addEventListener('click', () => saveFicha(false));
+        document.getElementById('btnSendFicha').addEventListener('click', () => saveFicha(true));
+      }
+
+      loadDb();
+      bindAll();
+      setActiveTab(db.activeTab || 'descubrir');
+      refreshMetrics();
+      renderSeedsChips();
+      renderRadarCandidates();
       renderBandeja();
-      renderBaseTable();
-      closeDrawer();
-      toast(`Outreach por WhatsApp marcado como Enviado para ${lead.empresa}.`, "ok");
-    }
-  } catch (err) {
-    toast(err.message || "Error al enviar el mensaje.", "err");
-  } finally {
-    if (btn) {
-      btn.disabled = false;
-      btn.textContent = "Enviar ahora";
-    }
-  }
-}
-
-async function testLiveConnections() {
-  saveConfig();
-  if (!isLiveMode()) {
-    toast("Completá Tavily API Key y Gemini API Key para probar en vivo.", "err");
-    return;
-  }
-  try {
-    await tavilySearch("Estudio Enjambre Cordoba audiovisual", 1);
-    await callGeminiWithRetry("Respondé únicamente con OK.", false);
-    toast("Conexión verificada correctamente con Tavily y Gemini.", "ok");
-  } catch (err) {
-    toast(err.message || "Error al probar conexiones.", "err");
-  }
-}
-
-function exportJsonBackup() {
-  const blob = new Blob([JSON.stringify({ config: { ...state.config, tavilyKey: "", geminiKey: "" }, leads: state.leads }, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `estudio-enjambre-base-${new Date().toISOString().slice(0, 10)}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-  toast("Respaldo JSON exportado.", "ok");
-}
-
-function escapeHtml(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function escapeAttr(str) {
-  return escapeHtml(str).replace(/'/g, "&#39;");
-}
-
-// Arranque inmediato
-loadState();
-hydrateConfigForm();
-updateBadgesAndKpis();
-renderBandeja();
-renderBaseTable();
-</script>
+      renderBase();
+    })();
+  </script>
 </body>
 </html>

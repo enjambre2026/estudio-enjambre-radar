@@ -2439,21 +2439,26 @@
       }
 
       async function callGeminiLiveJSON(promptText) {
-        var model = getActiveGeminiModel();
-        var url =
-          "https://generativelanguage.googleapis.com/v1beta/models/" +
-          encodeURIComponent(model) +
-          ":generateContent?key=" +
-          encodeURIComponent(state.settings.geminiKey.trim());
+        var apiKey = String((state.settings && state.settings.geminiKey) || "").trim();
+var url =
+  "https://generativelanguage.googleapis.com/v1beta/models/" +
+  encodeURIComponent(model) +
+  ":generateContent";
 
-        var res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: promptText }] }],
-            generationConfig: {
-              responseMimeType: "application/json",
-              temperature: 0.35
+var res = await fetch(url, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "x-goog-api-key": apiKey
+  },
+  body: JSON.stringify({
+    contents: [{ parts: [{ text: promptText }] }],
+    generationConfig: {
+      responseMimeType: "application/json",
+      temperature: 0.35
+    }
+  })
+});
             }
           })
         });

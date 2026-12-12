@@ -1796,6 +1796,15 @@ function loadInitialSettings() {
           if (!res.ok) throw new Error("Google Sheets (" + res.status + ")");
           var data = await res.json();
           var rows = Array.isArray(data) ? data : (Array.isArray(data.leads) ? data.leads : []);
+
+          if (data && data.config && typeof data.config === "object") {
+  if (data.config.geminiKey) state.settings.geminiKey = data.config.geminiKey;
+  if (data.config.tavilyKey) state.settings.tavilyKey = data.config.tavilyKey;
+  if (data.config.geminiModel) state.settings.geminiModel = data.config.geminiModel;
+  safeWriteStorage(STORAGE_KEYS.settings, JSON.stringify(state.settings));
+  updateModeBadge();
+}
+          
           if (!rows || rows.length === 0) return false;
 
           var existingById = {};
